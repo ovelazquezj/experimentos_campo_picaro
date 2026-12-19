@@ -4,8 +4,8 @@ Campaña de pruebas de terreno de la radiosonda PICARO sobre LoRaWAN: mide
 **cobertura**, **latencia de downlink** y **autonomía** comparando **Clase A
 frente a Clase C** en tres escenarios de propagación.
 
-Repositorio **privado**. Contiene los datos reales del despliegue, pero **no las
-credenciales**: esas van fuera del control de versiones (ver más abajo).
+Las **credenciales** no están en el repositorio: van fuera del control de
+versiones (ver más abajo).
 
 ---
 
@@ -78,8 +78,8 @@ docs/         manual de campo, protocolo, guía y cuestionario
 
 ## Credenciales
 
-**No están en el repositorio**, ni siendo privado: lo que entra al historial de
-git se queda para siempre y un repo privado puede ganar colaboradores.
+**No están en el repositorio**: lo que entra al historial de git se queda para
+siempre.
 
 ```bash
 cp firmware/credentials.example.json firmware/credentials.json

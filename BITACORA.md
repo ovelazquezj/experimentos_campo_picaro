@@ -1,8 +1,5 @@
 # Bitácora de decisiones — Pruebas de terreno
 
-> **Documento interno.** Contiene datos reales de infraestructura (dominio, UUIDs, IP).
-> No publicar en el repositorio público `radiosonda_PIcaro` ni en la wiki.
-
 > ⛔ **Regla dura, establecida tras el incidente [I-01](#incidente-i-01--el-cambio-de-rx1_delay-rompió-el-ejercicio-09).**
 > La **configuración global** del servidor ChirpStack —ficheros `region_*.toml`,
 > `chirpstack.toml`, temporizadores— **no se modifica por ningún proyecto**. Si el

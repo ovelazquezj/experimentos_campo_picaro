@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "experimentos_campo_picaro: pruebas de terreno de la radiosonda PICARO sobre LoRaWAN"
+abstract: >-
+  Campaña de pruebas de terreno de la radiosonda PICARO sobre LoRaWAN: mide cobertura, latencia de downlink y autonomía comparando Clase A frente a Clase C en tres escenarios de propagación. Incluye firmware, app, servidor, análisis y reporte.
+authors:
+  - family-names: "Velazquez Juarez"
+    given-names: "Omar Francisco"
+    orcid: "https://orcid.org/0009-0000-0741-7237"
+repository-code: "https://github.com/ovelazquezj/experimentos_campo_picaro"
+version: "1.0.0"
+license: MIT
+keywords:
+  - "LoRaWAN"
+  - "radiosonde"
+  - "field tests"
+  - "Class A"
+  - "Class C"
+  - "IoT"

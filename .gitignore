@@ -1,9 +1,8 @@
 # ============================================================================
 #  experimentos_campo_picaro — qué NO se versiona
 # ----------------------------------------------------------------------------
-#  El repo es privado, pero eso no basta: lo que entra al historial de git se
-#  queda ahí para siempre, y un repo privado puede ganar colaboradores o
-#  volverse público. Las credenciales van fuera y se reparten aparte.
+#  Lo que entra al historial de git se queda ahí para siempre. Las
+#  credenciales van fuera y se reparten aparte.
 # ============================================================================
 
 # --- Credenciales -----------------------------------------------------------
