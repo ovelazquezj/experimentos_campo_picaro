@@ -1,5 +1,7 @@
 # experimentos_campo_picaro
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25428009.svg)](https://doi.org/10.5281/zenodo.25428009)
+
 Campaña de pruebas de terreno de la radiosonda PICARO sobre LoRaWAN: mide
 **cobertura**, **latencia de downlink** y **autonomía** comparando **Clase A
 frente a Clase C** en tres escenarios de propagación.
