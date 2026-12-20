@@ -1,0 +1,11 @@
+referencia,tramo_snr_referencia_db,uplinks_referencia,tambien_oidos_por_el_otro,fraccion
+ITPA-IOT-GW01,>= 5,4445,4325,0.97
+ITPA-IOT-GW01,0..5,292,279,0.96
+ITPA-IOT-GW01,-5..0,115,100,0.87
+ITPA-IOT-GW01,-10..-5,70,57,0.81
+ITPA-IOT-GW01,< -10,82,34,0.41
+ITPA-IOT-GW00,>= 5,4645,4543,0.98
+ITPA-IOT-GW00,0..5,134,130,0.97
+ITPA-IOT-GW00,-5..0,106,94,0.89
+ITPA-IOT-GW00,-10..-5,31,23,0.74
+ITPA-IOT-GW00,< -10,7,5,0.71
