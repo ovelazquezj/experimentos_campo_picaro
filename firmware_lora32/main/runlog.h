@@ -47,6 +47,36 @@ bool      runlog_disponible(void);
  * Escribe en buf y lo devuelve. */
 const char *runlog_asignar_run_id(const char *base, char *buf, size_t len);
 
+/* --- run_id fijado por la app (A-10, D-70) --------------------------------
+ *
+ * La sonda y el servidor numeraban los intentos cada uno por su cuenta, y los
+ * nombres divergian (la microSD guardo -A, -A-2, -A-3 mientras el servidor
+ * abria -A-2, -A-3, -A-4). Desde D-70 la app manda por BLE el run_label que
+ * abrio el servidor y la sonda lo usa TAL CUAL como run_id. Sin app (boton,
+ * RF-8) se sigue usando runlog_asignar_run_id().
+ *
+ * El nombre viene del aire y acaba siendo un nombre de fichero, asi que solo
+ * se admite lo que el servidor genera y nada que pueda salirse de /sdcard:
+ *   - de 1 a RUNLOG_NOMBRE_MAX caracteres;
+ *   - solo 'A'-'Z', '0'-'9' y '-' (sin minusculas: FAT no distingue mayusculas
+ *     y dos nombres que solo difieren en eso serian el mismo fichero; sin '_':
+ *     los ficheros auxiliares son <run_id>_dl.csv y <run_id>_lecturas.csv);
+ *   - el primero y el ultimo, letra o digito. */
+#define RUNLOG_NOMBRE_MAX 31
+
+/* true si los n bytes de s forman un nombre valido (no hace falta el '\0'). */
+bool runlog_nombre_valido(const char *s, size_t n);
+
+/* run_id definitivo cuando la app fijo el nombre. Devuelve `nombre` si es
+ * valido y NO existe ya /sdcard/<nombre>.csv. Si el fichero ya existe (p. ej.
+ * una corrida por boton del mismo dia ya uso ese nombre, o el servidor reinicio
+ * su numeracion) NO se reutiliza: mezclar dos corridas en un CSV es justo lo
+ * que D-39 prohibe. En ese caso, y si el nombre no es valido, se cae a la
+ * numeracion propia, runlog_asignar_run_id(base), y se deja un aviso en el
+ * log; cruzar.py detecta despues la divergencia por la ventana temporal. */
+const char *runlog_run_id_fijado(const char *nombre, const char *base,
+                                 char *buf, size_t len);
+
 /* Una fila por uplink INTENTADO. Columnas:
  *   run_id,fcnt,utc,lat,lon,alt,sats,fix,temp_c,batt_mV,batt_mA,dr,sf,airtime_ms,tx_rc
  * batt_mA va vacia: el AXP2101 de esta placa no mide corriente de bateria.

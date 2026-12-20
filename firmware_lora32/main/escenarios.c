@@ -32,6 +32,11 @@
 
 static const char *TAG = "escenarios";
 
+/* El nombre de corrida pasa de ble_cmd_t a cmd_t con un memcpy del tamano
+ * entero: los dos buffers tienen que medir lo mismo (D-70). */
+_Static_assert(sizeof(((cmd_t *)0)->nombre) == sizeof(((ble_cmd_t *)0)->nombre),
+               "cmd_t.nombre y ble_cmd_t.nombre deben medir lo mismo");
+
 #define NVS_NS   "picaro_exp"
 #define KEY_SEL  "sel"
 
@@ -242,6 +247,7 @@ bool comando_tomar(contexto_t ctx, cmd_t *out)
     out->modo      = 0;
     out->trae_modo = false;
     out->de_ble    = false;
+    out->nombre[0] = '\0';
 
     /* El BOTON PRIMERO, y no es indiferente: es el respaldo, y en un empate
      * tiene que ganar el que esta fisicamente delante de la sonda. Un comando
@@ -270,6 +276,10 @@ bool comando_tomar(contexto_t ctx, cmd_t *out)
             out->tipo      = CMD_ARRANCAR;
             out->modo      = b.modo;
             out->trae_modo = true;
+            /* El nombre de la corrida (op 0x04, D-70), si lo trae. Ya viene
+             * validado y terminado en '\0' desde ble_control. */
+            memcpy(out->nombre, b.nombre, sizeof out->nombre);
+            out->nombre[sizeof out->nombre - 1] = '\0';
             break;
         case BLE_CMD_ABORTAR:
             out->tipo = CMD_ABORTAR;
