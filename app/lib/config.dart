@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Version de la app que se muestra en "Acerca de".
 /// Mantener sincronizada con `version:` de pubspec.yaml.
-const String kAppVersion = '2.3.0';
+const String kAppVersion = '2.4.0';
 
 /// Objetivo de uplinks por corrida (§5). El servidor manda el real por sesion,
 /// pero este valor sirve de fallback para el "n/300" cuando aun no hay metrica.

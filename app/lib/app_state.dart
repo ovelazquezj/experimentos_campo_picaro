@@ -620,7 +620,10 @@ class AppState extends ChangeNotifier {
 
     // --- 3. BLE: seleccionar(modo). Seleccionar es tambien arrancar (RF-4).
     //        El cliente ya espera dentro el ACK del paso 5 (§10.5).
-    final r = await cliente.seleccionar(modo);
+    //        Con el run_label que acaba de abrir el servidor (A-10, D-70): la
+    //        sonda lo usa como nombre del CSV de la microSD, y asi las dos
+    //        mitades de la corrida se llaman igual.
+    final r = await cliente.seleccionar(modo, nombre: sesion.runLabel);
 
     if (!r.aceptado) {
       // --- 4. Deshacer el paso 1 -------------------------------------------
@@ -653,22 +656,38 @@ class AppState extends ChangeNotifier {
     // y la sonda la acepto, asi que lo mas probable es que este corriendo y
     // solo se haya perdido la notificacion. Abortar aqui cerraria la captura de
     // una corrida que si esta en marcha — peor que un aviso.
+    // A-10: si la sonda no acepto el nombre (firmware anterior a D-70), su CSV
+    // puede llamarse distinto de la sesion. No es un fallo de la corrida, pero
+    // hay que decirlo: es lo que antes hacia fallar el cruce en silencio.
+    final notaNombre = mensajeNombreCorrida(r, sesion.runLabel);
     if (r.ok) {
       final run = kRuns[modo]; // modo validado arriba: indice de kRuns
+      final nivel = notaNombre == null ? NivelFusion.ok : NivelFusion.aviso;
+      final cola = notaNombre == null ? '' : ' $notaNombre';
       // C-Fondo: si la sonda aún no tiene enlace, aceptó el arranque y quedó
       // ESPERANDO_ENLACE; arrancará sola al unir. Es un resultado OK, no un
       // fallo: la sesión queda abierta a propósito.
       if (r.estado?.estado == BleEstadoSonda.esperandoEnlace) {
         return ResultadoFusion(
-            NivelFusion.ok,
+            nivel,
             'Sesión abierta. La sonda espera enlace y arrancará ${run.label} '
-            '(fP${run.fPort}) en cuanto una a la red.');
+            '(fP${run.fPort}) en cuanto una a la red.$cola');
       }
-      return ResultadoFusion(NivelFusion.ok,
-          'Corriendo ${run.label} (fP${run.fPort}) · confirmado por la sonda.');
+      return ResultadoFusion(nivel,
+          'Corriendo ${run.label} (fP${run.fPort}) · confirmado por la sonda.$cola');
     }
-    return ResultadoFusion(
-        NivelFusion.aviso, '${r.mensaje} La sesión sigue abierta.');
+    return ResultadoFusion(NivelFusion.aviso,
+        '${r.mensaje} La sesión sigue abierta.${notaNombre == null ? '' : ' $notaNombre'}');
+  }
+
+  /// Nota para el operador cuando la sonda aceptó arrancar pero **no** el
+  /// nombre de la corrida (A-10, D-70). null si no hay nada que decir.
+  @visibleForTesting
+  static String? mensajeNombreCorrida(BleRespuesta r, String runLabel) {
+    if (!r.aceptado || r.nombreFijado) return null;
+    return 'Ojo: la sonda no recibió el nombre $runLabel (firmware anterior a '
+        'A-10) y numera sus CSV por su cuenta. Anota la hora; cruzar.py los '
+        'empareja por tiempo.';
   }
 
   /// **RF-5 + decisión G — abortar: BLE primero, servidor SIEMPRE.**

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// ⑥ Ayuda: cómo se opera la campaña desde la v2, derivado del manual de campo.
-/// Es la chuleta que se lee en el cerro, así que va en pasos y sin jerga.
+/// ⑥ Ayuda: cómo se opera la campaña con el flujo v2, derivado del manual de
+/// campo. Es la chuleta que se lee en el cerro, así que va en pasos y sin jerga.
+///
+/// Flujo v2 (D-48, D-70): la corrida se elige **en la app** y la app la propaga
+/// a la sonda, con su nombre. El botón de la sonda es el respaldo.
 class AyudaScreen extends StatelessWidget {
   const AyudaScreen({super.key});
 
@@ -21,15 +24,23 @@ class AyudaScreen extends StatelessWidget {
       '2 · Conectar',
       'Una vez emparejada, la sonda se reconecta sola y sin pedir el código. '
           'El indicador de arriba se pone verde y pone «sonda»: mientras esté '
-          'gris, el selector de corrida está bloqueado.',
+          'gris, el selector de corrida está bloqueado.\n\n'
+          'La sonda se puede operar aunque aún no tenga enlace LoRa: el enlace '
+          'se ve aparte («uniendo…» / «unida»).',
     ),
     _Step(
-      '3 · Elegir la corrida y arrancar',
-      'Elige el escenario y la clase y pulsa el botón verde. Esa sola acción '
-          'hace las tres cosas: ajusta el perfil del servidor, abre la sesión '
-          'de captura y pone la sonda en esa corrida.\n\n'
-          'Ya no hay que elegir nada en la sonda: por eso el desajuste entre '
-          'app y sonda no puede ocurrir.',
+      '3 · Elegir la corrida en la app y arrancar',
+      'Elige el escenario y la clase y pulsa Arrancar. Esa sola acción:\n'
+          '• ajusta el perfil A/C del servidor y abre la sesión de captura;\n'
+          '• arranca la misma corrida en la sonda, por Bluetooth;\n'
+          '• le pasa a la sonda el nombre de la sesión (p. ej. '
+          '20260829-URBANO-A-2). La sonda nombra así su CSV de la microSD, y '
+          'las dos mitades de la corrida se llaman igual.\n\n'
+          'No hay que elegir nada en la sonda.\n\n'
+          'Si cambias de clase (A↔C), puede que la app pida a la sonda un JOIN '
+          'nuevo y reintente sola. Espera sin tocar nada.\n\n'
+          'Si la sonda aún no tiene enlace, queda «Esperando enlace» y arranca '
+          'sola al unir.',
     ),
     _Step(
       '4 · Vigilar los avisos',
@@ -37,16 +48,28 @@ class AyudaScreen extends StatelessWidget {
           'verdad en el equipo, no solo que se envió la orden.\n\n'
           'Si aparece una banda roja, léela: o la sonda corre algo distinto de '
           'la sesión, o la sonda se paró y la sesión sigue abierta sin capturar '
-          'nada. Las dos se arreglan antes de seguir tomando datos.',
+          'nada. Las dos se arreglan antes de seguir tomando datos.\n\n'
+          'Si al arrancar sale «la sonda no recibió el nombre», su firmware es '
+          'anterior: la corrida vale, pero su CSV puede llamarse distinto. Anota '
+          'la hora de inicio y de fin en la hoja de campo.',
     ),
     _Step(
-      '5 · Si te quedas sin móvil',
-      'La sonda se opera entera con su botón, igual que siempre: corto cambia '
-          'de corrida, doble arranca, larga aborta. La corrida en marcha NO '
-          'depende del Bluetooth: si el móvil se cae o se apaga, sigue '
-          'transmitiendo.\n\n'
+      '5 · Terminar',
+      'Al llegar al objetivo la sonda queda en FINALIZADO y la app cierra la '
+          'sesión. «Marcar finalizada» da la corrida por buena antes de tiempo: '
+          'para la sonda y cierra la sesión.\n\n'
           'Abortar desde la app funciona SIEMPRE, con Bluetooth o sin él, para '
           'que nunca te quedes con una sesión abierta que no puedas cerrar.',
+    ),
+    _Step(
+      '6 · Respaldo: el botón de la sonda',
+      'Si te quedas sin móvil, la sonda se opera entera con su botón: corto '
+          'cambia de corrida, doble arranca, larga aborta y vuelve al menú. La '
+          'corrida en marcha NO depende del Bluetooth: si el móvil se cae o se '
+          'apaga, sigue transmitiendo.\n\n'
+          'Con el botón, el servidor no abre sesión y la sonda nombra el CSV por '
+          'su cuenta: fecha-escenario-clase, y -2, -3… si repites. Anota la hora '
+          'de inicio y de fin.',
     ),
   ];
 
@@ -67,8 +90,8 @@ class AyudaScreen extends StatelessWidget {
           const SizedBox(height: 4),
           const Text(
             'La corrida se elige en un solo sitio: aquí. La app la fija a la '
-            'vez en el servidor y en la sonda, por Bluetooth. El botón de la '
-            'sonda sigue funcionando como respaldo completo.',
+            'vez en el servidor y en la sonda, por Bluetooth, con el mismo '
+            'nombre. El botón de la sonda es el respaldo, y es completo.',
             style: TextStyle(color: AppColors.textDim),
           ),
           const SizedBox(height: 16),
@@ -92,7 +115,8 @@ class AyudaScreen extends StatelessWidget {
                     'Si arrancas con el botón, el servidor no se entera y no '
                     'habrá sesión de captura: tendrás los datos de la microSD '
                     'pero no los del servidor, y sin las dos mitades no se '
-                    'puede calcular el PDR.',
+                    'puede calcular el PDR.\n\n'
+                    'Usa el botón solo si no hay móvil, o para abortar.',
                     style: TextStyle(color: AppColors.text),
                   ),
                 ],
