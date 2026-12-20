@@ -21,6 +21,16 @@ Salidas en el directorio indicado por --salida:
   <run_id>_cruzado.csv   una fila por uplink enviado, con si llego y su rssi/snr
   resumen.csv            una fila por corrida con las metricas
   resumen.txt            el mismo resumen legible, con el control de validez A/C
+  emparejamiento.csv     cada CSV de la microSD con su sesion del servidor (A-10)
+
+Emparejamiento microSD <-> servidor (A-10, D-70). Lo recibido se filtra por
+fPort y por la ventana temporal de la microSD, asi que el PDR no depende de los
+nombres. Lo que si dependia de ellos era saber que sesion del servidor es cada
+CSV: la sonda y el servidor numeraban los intentos cada uno por su cuenta. Desde
+D-70 la app fija el nombre en la sonda, y ademas aqui se COMPRUEBA el tiempo:
+  - mismo nombre y ventanas que se solapan     -> OK
+  - mismo nombre y ventanas que NO se solapan  -> AVISO, y propuesta por tiempo
+  - nombre sin sesion del servidor             -> propuesta por tiempo, si la hay
 
 Uso tipico:
     python cruzar.py --sd ./datos_sd --db ../dashboard/picaro_telemetry.db
@@ -399,6 +409,9 @@ def cruzar_corrida(ruta_csv, recibidos_fn, salida, tolerancia_s):
         "dist_recorrida_km": dist_recorrida,
         "airtime_total_s": airtime_total / 1000.0,
         "duracion_s": dur_s,
+        # Ventana de la microSD, sin holgura: primer y ultimo uplink con hora.
+        "utc_inicio": min(tiempos).isoformat() if tiempos else "",
+        "utc_fin": max(tiempos).isoformat() if tiempos else "",
         "ciclo_trabajo_pct": (airtime_total / 1000.0 / dur_s * 100.0) if dur_s > 0 else None,
         "batt_inicial_mV": next((r["batt_mV"] for r in enviados if r["batt_mV"]), None),
         "batt_final_mV": next((r["batt_mV"] for r in reversed(enviados) if r["batt_mV"]), None),
@@ -406,6 +419,138 @@ def cruzar_corrida(ruta_csv, recibidos_fn, salida, tolerancia_s):
         "cumple_pdr": (n_rx / n_aire >= PDR_MINIMO[escenario]) if n_aire else False,
         "_fichero": destino,
     }
+
+
+# ---------------------------------------------------------------------------
+# Emparejamiento microSD <-> sesiones del servidor (A-10, D-70)
+# ---------------------------------------------------------------------------
+
+# Ficheros auxiliares que exporta la app junto al de uplinks de cada sesion
+# (<run_label>_dl.csv, <run_label>_pos.csv): no son sesiones.
+SUFIJOS_AUX_APP = ("_dl", "_pos", "_lecturas", "_mp")
+
+
+def leer_sesiones_app(app_dir):
+    """Una entrada por CSV de sesion de datos_app/: su nombre (el run_label con
+    que la app lo descarga), el fPort dominante y la ventana [primer, ultimo]
+    uplink RECIBIDO. Es la ventana de lo que capturo el servidor: siempre cabe
+    dentro de la sesion, asi que si no se solapa con la de la microSD, la
+    sesion entera tampoco."""
+    sesiones = []
+    if not os.path.isdir(app_dir):
+        return sesiones
+    for nombre in sorted(os.listdir(app_dir)):
+        base, ext = os.path.splitext(nombre)
+        if ext.lower() != ".csv" or base.lower().endswith(SUFIJOS_AUX_APP):
+            continue
+        ts, fports = [], {}
+        with open(os.path.join(app_dir, nombre), newline="", encoding="utf-8") as fh:
+            for fila in csv.DictReader(fh):
+                t, fp = f(fila.get("ts")), i(fila.get("f_port"))
+                if t is None or fp is None:
+                    continue
+                ts.append(t)
+                fports[fp] = fports.get(fp, 0) + 1
+        if not ts:
+            continue    # sesion sin uplinks: no hay ventana que comparar
+        sesiones.append({
+            "run_label": base,
+            "fport": max(fports, key=fports.get),
+            "desde": datetime.fromtimestamp(min(ts), timezone.utc),
+            "hasta": datetime.fromtimestamp(max(ts), timezone.utc),
+            "n": len(ts),
+        })
+    return sesiones
+
+
+def _solape_s(a0, a1, b0, b1):
+    """Segundos de solape entre [a0, a1] y [b0, b1]; negativo = separacion."""
+    return (min(a1, b1) - max(a0, b0)).total_seconds()
+
+
+def emparejar(corrida, sesiones, tolerancia_s):
+    """Empareja una corrida de la microSD con su sesion del servidor.
+
+    `corrida` necesita run_id, fport, utc_inicio y utc_fin (ISO, como en el
+    resumen). Devuelve un dict con:
+      estado     OK | SIN_SOLAPE | NOMBRE_DISTINTO | SIN_SESION | SIN_HORA
+      sesion     la sesion del mismo nombre, o None
+      propuesta  la sesion que mejor encaja por tiempo y fPort, o None
+      detalle    texto para el informe
+
+    Por tiempo se consideran solo sesiones del MISMO fPort (escenario y clase)
+    cuya ventana se solapa con la de la microSD ampliada en `tolerancia_s`. Si
+    hay varias, gana la de mas solape. Nada se empareja solo: la propuesta se
+    escribe para que la confirme quien analiza.
+    """
+    run_id = corrida["run_id"]
+    mismo = next((s for s in sesiones if s["run_label"].upper() == run_id.upper()), None)
+    t0, t1 = parse_utc(corrida.get("utc_inicio")), parse_utc(corrida.get("utc_fin"))
+    if t0 is None or t1 is None:
+        return {"estado": "SIN_HORA", "sesion": mismo, "propuesta": None,
+                "detalle": "la microSD no tiene hora (sin fix GPS): no se puede "
+                           "comprobar la ventana temporal"}
+
+    tol = timedelta(seconds=tolerancia_s)
+    candidatas = []
+    for s in sesiones:
+        if s["fport"] != corrida["fport"]:
+            continue
+        sol = _solape_s(t0 - tol, t1 + tol, s["desde"], s["hasta"])
+        if sol >= 0:
+            candidatas.append((_solape_s(t0, t1, s["desde"], s["hasta"]), s))
+    candidatas.sort(key=lambda c: (-c[0], c[1]["run_label"]))
+    propuesta = candidatas[0][1] if candidatas else None
+    otras = len(candidatas) - 1 if candidatas else 0
+    ambig = f" (y {otras} sesion(es) mas que tambien se solapan)" if otras > 0 else ""
+
+    if mismo is not None:
+        if any(s is mismo for _, s in candidatas):
+            return {"estado": "OK", "sesion": mismo, "propuesta": mismo,
+                    "detalle": "mismo nombre y las ventanas se solapan"}
+        sep = abs(_solape_s(t0, t1, mismo["desde"], mismo["hasta"]))
+        if mismo["fport"] != corrida["fport"]:
+            motivo = (f"la sesion {mismo['run_label']} es del fPort {mismo['fport']}, "
+                      f"no del {corrida['fport']}")
+        else:
+            motivo = (f"la sesion {mismo['run_label']} queda a {sep/60:.1f} min de la "
+                      f"microSD")
+        sug = (f"; por tiempo encaja {propuesta['run_label']}{ambig}" if propuesta
+               else "; ninguna sesion del mismo fPort se solapa")
+        return {"estado": "SIN_SOLAPE", "sesion": mismo, "propuesta": propuesta,
+                "detalle": f"MISMO NOMBRE PERO NO ES LA MISMA CORRIDA: {motivo}{sug}"}
+
+    if propuesta is not None:
+        return {"estado": "NOMBRE_DISTINTO", "sesion": None, "propuesta": propuesta,
+                "detalle": f"no hay sesion {run_id}; por tiempo encaja "
+                           f"{propuesta['run_label']}{ambig}"}
+    return {"estado": "SIN_SESION", "sesion": None, "propuesta": None,
+            "detalle": "ninguna sesion del servidor con ese nombre ni que se solape "
+                       "en tiempo (sin captura del servidor, o falta su CSV)"}
+
+
+CAMPOS_EMPAREJAMIENTO = [
+    "run_id", "fport", "utc_inicio", "utc_fin", "estado", "sesion_mismo_nombre",
+    "sesion_por_tiempo", "detalle",
+]
+
+
+def escribir_emparejamiento(resumenes, emparejamientos, salida):
+    """emparejamiento.csv: una fila por CSV de la microSD."""
+    with open(os.path.join(salida, "emparejamiento.csv"), "w", newline="",
+              encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=CAMPOS_EMPAREJAMIENTO)
+        w.writeheader()
+        for r in sorted(resumenes, key=lambda x: (x["fport"], x["run_id"])):
+            e = emparejamientos[r["run_id"]]
+            w.writerow({
+                "run_id": r["run_id"], "fport": r["fport"],
+                "utc_inicio": r.get("utc_inicio", ""), "utc_fin": r.get("utc_fin", ""),
+                "estado": e["estado"],
+                "sesion_mismo_nombre": e["sesion"]["run_label"] if e["sesion"] else "",
+                "sesion_por_tiempo": e["propuesta"]["run_label"] if e["propuesta"] else "",
+                "detalle": e["detalle"],
+            })
 
 
 # ---------------------------------------------------------------------------
@@ -511,10 +656,12 @@ CAMPOS_RESUMEN = [
     "dist_gw_media_km", "dist_gw_max_km", "dist_recorrida_km",
     "airtime_total_s", "duracion_s", "ciclo_trabajo_pct",
     "batt_inicial_mV", "batt_final_mV", "completa", "cumple_pdr",
+    # A-10 / D-70: al final, para no mover las columnas que ya leen otros.
+    "utc_inicio", "utc_fin", "sesion_servidor", "emparejamiento",
 ]
 
 
-def escribir_resumen(resumenes, validez, salida):
+def escribir_resumen(resumenes, validez, salida, emparejamientos=None):
     with open(os.path.join(salida, "resumen.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=CAMPOS_RESUMEN, extrasaction="ignore")
         w.writeheader()
@@ -556,6 +703,23 @@ def escribir_resumen(resumenes, validez, salida):
         for r in sorted(descartadas, key=lambda x: (x["fport"], x["intento"])):
             lineas.append(f"  {r['run_id']:24} intento {r['intento']}  "
                           f"{r['enviados_total']:4d} uplinks")
+
+    if emparejamientos:
+        lineas.append("")
+        lineas.append("EMPAREJAMIENTO MICROSD <-> SERVIDOR  (A-10: nombre Y ventana temporal)")
+        lineas.append("=" * 78)
+        malos = 0
+        for r in sorted(resumenes, key=lambda x: (x["fport"], x["run_id"])):
+            e = emparejamientos[r["run_id"]]
+            marca = "   " if e["estado"] == "OK" else "[!]"
+            malos += e["estado"] != "OK"
+            lineas.append(f"  {marca} {r['run_id']:24} {e['estado']:15} {e['detalle']}")
+        if malos:
+            lineas.append("")
+            lineas.append("Las corridas marcadas [!] NO casan por nombre con su sesion del")
+            lineas.append("servidor. El PDR de arriba no cambia (lo recibido se filtra por fPort y")
+            lineas.append("tiempo), pero antes de citar una corrida por su sesion confirma la")
+            lineas.append("propuesta por tiempo con la hoja de campo. Detalle en emparejamiento.csv.")
 
     lineas.append("")
     lineas.append("CONTROL DE VALIDEZ  (clase A vs C en el mismo escenario)")
@@ -606,12 +770,14 @@ def main():
             sys.exit(f"[x] No existe la base de datos: {args.db}")
         recibidos_fn = lambda fp, d0, d1: leer_recibidos(args.db, fp, d0, d1)
         fuente = f"dashboard {args.db}"
+        sesiones = None   # el dashboard viejo no tiene sesiones que emparejar
     else:
         if not os.path.isdir(args.app):
             sys.exit(f"[x] No existe el directorio de la app: {args.app}. "
                      f"Pon ahi los CSV descargados de la app, o usa --db.")
         recibidos_fn = lambda fp, d0, d1: leer_recibidos_app(args.app, fp, d0, d1)
         fuente = f"CSV de la app en {args.app}"
+        sesiones = leer_sesiones_app(args.app)
 
     entradas = sorted(
         os.path.join(args.sd, n) for n in os.listdir(args.sd)
@@ -632,8 +798,28 @@ def main():
     if not resumenes:
         sys.exit("\n[x] Ninguna corrida pudo procesarse.")
 
+    # A-10 / D-70: cada CSV de la microSD con su sesion, por nombre Y por tiempo.
+    emparejamientos = None
+    if sesiones is not None:
+        emparejamientos = {r["run_id"]: emparejar(r, sesiones, args.tolerancia_s)
+                           for r in resumenes}
+        for r in resumenes:
+            e = emparejamientos[r["run_id"]]
+            r["emparejamiento"] = e["estado"]
+            elegida = e["sesion"] if e["estado"] == "OK" else e["propuesta"]
+            r["sesion_servidor"] = elegida["run_label"] if elegida else ""
+        escribir_emparejamiento(resumenes, emparejamientos, args.salida)
+        malos = [r for r in resumenes if emparejamientos[r["run_id"]]["estado"] != "OK"]
+        if malos:
+            print(f"\n[!] {len(malos)} corrida(s) no casan por nombre y tiempo con su "
+                  f"sesion del servidor:")
+            for r in malos:
+                e = emparejamientos[r["run_id"]]
+                print(f"    {r['run_id']}: {e['estado']} - {e['detalle']}")
+
     print()
-    print(escribir_resumen(resumenes, control_validez(resumenes), args.salida))
+    print(escribir_resumen(resumenes, control_validez(resumenes), args.salida,
+                           emparejamientos))
     print(f"\nEscrito en {os.path.abspath(args.salida)}")
 
 

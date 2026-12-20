@@ -114,6 +114,39 @@ Escribe en `./resultados/`:
 Ambos CSV llevan una columna `intento` (1 si no hubo repetición). Sale del
 `run_id`, no de un contador aparte.
 
+#### Emparejamiento microSD ↔ servidor (A-10, D-70)
+
+`cruzar.py` escribe además `emparejamiento.csv` y una sección **EMPAREJAMIENTO** en
+`resumen.txt`. Para cada CSV de la microSD busca su sesión del servidor entre los CSV
+de `datos_app/` (sin contar los `_dl.csv` ni los `_pos.csv`) y comprueba **el nombre y
+la ventana temporal**:
+
+| Estado | Qué significa |
+|---|---|
+| `OK` | Hay una sesión con el mismo nombre, y su ventana se solapa con la de la microSD |
+| `SIN_SOLAPE` | Hay una sesión con el mismo nombre, pero **no es la misma corrida**: sus ventanas no se solapan (o es de otro fPort). Se propone la que encaja por tiempo |
+| `NOMBRE_DISTINTO` | No hay sesión con ese nombre; se propone la del mismo fPort que se solapa en tiempo |
+| `SIN_SESION` | Ni por nombre ni por tiempo: el servidor no capturó esa corrida, o falta su CSV |
+| `SIN_HORA` | La microSD no tiene hora (sin fix GPS): no se puede comprobar |
+
+La ventana de la microSD va del primer al último uplink con hora, ampliada en
+`--tolerancia-s` (120 s por defecto). La de la sesión va del primer al último uplink
+recibido. Si varias sesiones se solapan, gana la de más solape y se dice cuántas más
+había. **Nada se empareja solo**: las corridas que no salen `OK` se marcan con `[!]`, y
+la propuesta hay que confirmarla con la hoja de campo. `resumen.csv` gana al final las
+columnas `utc_inicio`, `utc_fin`, `sesion_servidor` y `emparejamiento`.
+
+El PDR no depende de este emparejamiento: lo recibido se filtra por fPort y por la
+ventana temporal, no por el nombre. Lo que fallaba en silencio (A-10) era saber qué
+sesión es cada CSV. Desde la app 2.4.0 la app pasa a la sonda el nombre de la sesión
+(D-70) y lo normal es `OK`; con el botón, o con un firmware anterior, los nombres
+pueden divergir y esta sección lo dice.
+
+Con `--db` (dashboard viejo) no hay sesiones y no se empareja.
+
+Pruebas: `python -m pytest tests -q` (datos sintéticos; reproduce el caso del banco
+del 2026-08-29).
+
 ### 3. Graficar
 
 ```bash
