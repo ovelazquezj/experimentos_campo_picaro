@@ -1,0 +1,2 @@
+puntos,sitios,distancias_distintas,d_min_km,d_max_km,uplinks,n_exponente,error_tipico,ic95_t_inf,ic95_t_sup,ic95_boot_inf,ic95_boot_sup,boot_validos,jackknife_min,jackknife_max,redondeo_d_p2_5,redondeo_d_p97_5,rssi_1km_dbm,residuo_sd_db,r2
+12,3,6,0.1,15.2,1351,1.8876,0.3682,1.0671,2.708,1.2851,2.8564,10000,1.7365,2.444,1.7414,1.9644,-99.973,9.0424,0.7244

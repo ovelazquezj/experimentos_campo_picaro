@@ -4,7 +4,7 @@ Proyecto PiCARO: <https://pi-caro.org>
 
 *Campaña de julio a octubre de 2026 · Instituto Tecnológico de Pabellón de Arteaga (ITPA), Aguascalientes, México · Horas en el centro de México (UTC−6).*
 
-> **Cómo leer este reporte.** Cada cifra sale de un CSV de [`datos/`](datos/) o de un cálculo reproducible con [`scripts/t1_analisis.py`](scripts/t1_analisis.py). Lo que es inferencia y no medida directa va marcado **(inferido)**. Las pocas cifras que solo constan en la bitácora del proyecto se señalan como **(bitácora)**. El análisis completo está en [`borradores/T1-resultados.md`](borradores/T1-resultados.md) y las lecciones detalladas en [`borradores/T2-lecciones-tecnicas.md`](borradores/T2-lecciones-tecnicas.md).
+> **Cómo leer este reporte.** Cada cifra sale de un CSV de [`datos/`](datos/) o de un cálculo reproducible con [`scripts/t1_analisis.py`](scripts/t1_analisis.py). Lo que es inferencia y no medida directa va marcado **(inferido)**. El presupuesto de enlace, el pronóstico con *n* = 2 y la sensibilidad del receptor se calculan con [`scripts/d68_cifras_enlace.py`](scripts/d68_cifras_enlace.py) y están, con su fórmula, sus entradas y su fuente, en [`datos/cifras_enlace.csv`](datos/cifras_enlace.csv). Ese CSV registra también la procedencia del RTT de red, que no se puede reproducir con datos publicados. El análisis completo está en [`borradores/T1-resultados.md`](borradores/T1-resultados.md) y las lecciones detalladas en [`borradores/T2-lecciones-tecnicas.md`](borradores/T2-lecciones-tecnicas.md).
 
 ---
 
@@ -32,7 +32,7 @@ Entre el 19 de julio y el 23 de octubre de 2026 se abrieron **52 sesiones de cap
 | PDR en una terraza a 2,8 km (SF7), Clase A / Clase C | 67,9 % / 66,8 % | [`pdr_por_celda.csv`](borradores/t1_cifras/pdr_por_celda.csv) |
 | PDR en recorrido urbano en vehículo (SF9), Clase A / Clase C | 25,3 % / 31,9 % (rango por sesión 3–69 %) | [`pdr_por_celda.csv`](borradores/t1_cifras/pdr_por_celda.csv) |
 | El PDR depende del escenario (H1) | χ² = 563,6; p ≈ 4·10⁻¹²³ | [`contrastes_pdr.csv`](borradores/t1_cifras/contrastes_pdr.csv) |
-| RSSI en el cerro frente al presupuesto en espacio libre | −110 dBm frente a −85,8 dBm (24 dB por debajo) | [`rf_por_sitio.csv`](borradores/t1_cifras/rf_por_sitio.csv) |
+| RSSI en el cerro frente al presupuesto en espacio libre | −110 dBm frente a −85,8 dBm (24 dB por debajo) | [`rf_por_sitio.csv`](borradores/t1_cifras/rf_por_sitio.csv), [`cifras_enlace.csv`](datos/cifras_enlace.csv) |
 | Ajuste log-distancia, solo descriptivo (no es un modelo de propagación) | n = 1,89; RSSI(1 km) = −100 dBm; σ = 9 dB | [`ajuste_log_distancia.csv`](borradores/t1_cifras/ajuste_log_distancia.csv) |
 | Latencia del comando en Clase A, cerro | mediana 9,6 s (teórica 9,0 s) | [`latencia_clase_a.csv`](borradores/t1_cifras/latencia_clase_a.csv) |
 | Latencia en Clase A con enlace degradado (PDR 47 %) | mediana 46,2 s; máximo 226,9 s | [`latencia_clase_a.csv`](borradores/t1_cifras/latencia_clase_a.csv) |
@@ -169,7 +169,7 @@ Los tres escuchan los 8 canales de 125 kHz de la sub-banda 2 (903,9–905,3 MHz)
 
 ### 3.3 Servidor de red
 
-ChirpStack v4 (4.19), región US915, sub-banda 2, en un servidor remoto, con un tiempo de ida y vuelta de ~180 ms **(bitácora)**. Por eso el servidor usa `rx1_delay = 5 s`. La configuración global del servidor es **compartida** con otros proyectos y no se modificó para el experimento: solo se añadieron dos *device profiles* (Clase A y Clase C). Un microservicio de campo, operado desde una app móvil, abre y cierra cada sesión, conmuta el perfil, encola los pings y guarda los uplinks.
+ChirpStack v4 (4.19), región US915, sub-banda 2, en un servidor remoto, con un tiempo de ida y vuelta de ~180 ms. Por eso el servidor usa `rx1_delay = 5 s`. El RTT solo consta en la bitácora, sin serie de medidas publicada, y **no es reproducible** ([`cifras_enlace.csv`](datos/cifras_enlace.csv), fila `rtt_red_180ms`, con el método para medirlo). La configuración global del servidor es **compartida** con otros proyectos y no se modificó para el experimento: solo se añadieron dos *device profiles* (Clase A y Clase C). Un microservicio de campo, operado desde una app móvil, abre y cierra cada sesión, conmuta el perfil, encola los pings y guarda los uplinks.
 
 ---
 
@@ -222,7 +222,7 @@ Fuente: [`borradores/t1_cifras/pdr_por_celda.csv`](borradores/t1_cifras/pdr_por_
 
 Fuente: [`borradores/t1_cifras/rf_por_sitio.csv`](borradores/t1_cifras/rf_por_sitio.csv).
 
-- **El presupuesto en espacio libre es optimista.** Para el cerro preveía −85,8 dBm y un margen de unos +44 dB en SF10 **(bitácora)**. Se midieron −110 dBm, 24 dB menos, con un margen real en el p10 de +14 dB. Un pronóstico extrapolado con *n* = 2 desde el mejor punto de banco (−108,7 dBm, bitácora) acertó dentro de 2 dB.
+- **El presupuesto en espacio libre es optimista.** Para el cerro preveía −85,8 dBm y un margen de +46 dB en SF10 sobre la sensibilidad del SX1276 (−132 dBm) ([`cifras_enlace.csv`](datos/cifras_enlace.csv)). Se midieron −110 dBm, 24 dB menos, con un margen real en el p10 de +14 dB. Un pronóstico extrapolado con *n* = 2 desde el mejor punto de banco (−108,7 dBm, mismo CSV) acertó dentro de 2 dB.
 - **Ajuste log-distancia (descriptivo, no es un modelo de propagación).** Doce sesiones estáticas contra el gateway del laboratorio, de 0,1 a 15,2 km, dan un exponente **n = 1,89**, RSSI(1 km) = −100 dBm y una desviación residual de 9,0 dB. El ajuste mezcla geometrías muy distintas: bancos urbanos sin línea de vista a 0,1–0,3 km y un único punto con línea de vista a 15,2 km, el cerro. Un exponente menor que 2 sale de esa mezcla y del sesgo en la elección de sitios, no de la propagación. Con σ = 9 dB, el ajuste predice poco: en el cerro daría unos −122 dBm, y se midieron −110 dBm. La pérdida sobre el espacio libre tampoco es fija: va de **24 dB a 52 dB según el sitio** (tabla anterior). **(inferido)** Parte de esa pérdida es común a todos los sitios y apunta a la instalación (cables, conectores, ganancia real de las antenas, sonda a 1,5 m del suelo); el resto depende de la geometría de cada trayecto.
 - **El SF separa la terraza del cerro, no la distancia.** En TERRAZA, con SF7, el p10 del SNR cae justo en el límite de demodulación (+0,2 dB), y las pérdidas son la cola de paquetes por debajo del umbral. En el mismo sitio, con SF10, la T3 deja +10 dB.
 - **Piso de ruido aparente (inferido).** En los paquetes con SNR < 0, RSSI − SNR da entre −111 y −114 dBm en el gateway del laboratorio. Eso queda de 3 a 6 dB por encima del ruido térmico en 125 kHz con NF = 6 dB (−117 dBm). Es compatible con interferencia urbana, pero es una estimación indirecta y no una medida del espectro.
@@ -370,11 +370,11 @@ Una lección compartida: una de las sondas preparadas para el evento no voló po
 - **Sesgo en URBANO móvil.** Solo hay distancia de los uplinks recibidos. La distancia mediana (0,2 km) está sesgada hacia el gateway, y la figura 2 no muestra dónde se pierden los paquetes.
 - **Regla de «repetida».** Deja como válida la sesión 64 (47,3 %) y excluye la 63 (97,5 %), del mismo sitio, sin que conste qué cambió entre ambas.
 - **Inferencias indirectas.** El ajuste log-distancia (solo descriptivo), la parte de la pérdida atribuida a la instalación y el piso de ruido aparente no son medidas directas.
-- **Cifras de bitácora.** Proceden de la bitácora del proyecto, no de un CSV publicado:
-  - el presupuesto en espacio libre (−85,8 dBm);
-  - el pronóstico con *n* = 2 (−108,7 dBm);
-  - el RTT de ~180 ms;
-  - la sensibilidad del receptor.
+- **Cifras del presupuesto de enlace.** Se recalculan en [`cifras_enlace.csv`](datos/cifras_enlace.csv) con entradas documentadas:
+  - el presupuesto en espacio libre (−85,8 dBm) usa una ganancia de 2 dBi **asumida** para la antena de la sonda;
+  - el pronóstico con *n* = 2 (−108,7 dBm) usa una distancia de banco de 0,229 km; con la resolución de 0,1 km de los CSV publicados sale −109,8 dBm;
+  - la sensibilidad es la de las hojas de datos de la radio de la sonda (SX1276 y SX1262), no la del gateway que recibe los uplinks;
+  - el RTT de ~180 ms solo consta en la bitácora, sin método ni serie de medidas, y **no es reproducible**.
 
 ---
 
@@ -384,8 +384,8 @@ Todo lo que cita este reporte se publica en el repositorio del proyecto: **<http
 
 | Carpeta | Contenido |
 |---|---|
-| [`datos/`](datos/) | CSV anonimizados: `sesiones`, `pdr`, `telemetria`, `latencias`, `downlinks`, `incidentes`, `sitios` y `perfil_cerro`, con su [`DICCIONARIO.md`](datos/DICCIONARIO.md) |
-| [`scripts/`](scripts/) | [`t1_analisis.py`](scripts/t1_analisis.py): lee solo `datos/` y genera las figuras y las tablas de cifras |
+| [`datos/`](datos/) | CSV anonimizados: `sesiones`, `pdr`, `telemetria`, `latencias`, `downlinks`, `incidentes`, `sitios` y `perfil_cerro`, con su [`DICCIONARIO.md`](datos/DICCIONARIO.md); y `cifras_enlace`, con las cifras del presupuesto de enlace |
+| [`scripts/`](scripts/) | [`t1_analisis.py`](scripts/t1_analisis.py): lee solo `datos/` y genera las figuras y las tablas de cifras. [`d68_cifras_enlace.py`](scripts/d68_cifras_enlace.py): genera `datos/cifras_enlace.csv` |
 | [`figuras/`](figuras/) | Figuras PNG a 150 dpi |
 | [`borradores/`](borradores/) | Análisis completo (T1), lecciones técnicas (T2) y tablas de cifras en `t1_cifras/` |
 

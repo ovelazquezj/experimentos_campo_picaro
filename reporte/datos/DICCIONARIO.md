@@ -1,7 +1,9 @@
 # Diccionario de datos: pruebas de terreno
 
 CSV anonimizados de las pruebas de terreno de la radiosonda PiCARO (julio a octubre
-de 2026). Son la única entrada de los scripts públicos de `../scripts/`. Los generó un
+de 2026). Son la única entrada de los scripts públicos de `../scripts/`. La excepción es
+`cifras_enlace.csv`, que no es un dato de entrada: lo genera `../scripts/d68_cifras_enlace.py`
+(ver al final). Los generó un
 extractor privado a partir de los datos crudos, que no se publican porque llevan
 identificadores de red y coordenadas exactas:
 
@@ -240,3 +242,40 @@ Una fila por downlink que la sonda registró en su microSD.
 | t_utc | ISO 8601, reloj de la sonda | microSD. Ojo: el reloj de la sonda puede llevar minutos de desfase respecto al servidor |
 | fport, seq | — | fPort 98 = ping; seq = secuencia de 1 byte |
 | ventana | rx1 / rx2 / vacío | ventana en que se recibió (solo en el firmware a partir del 29-ago) |
+
+## cifras_enlace.csv: cifras del presupuesto de enlace (D-68, punto 3)
+
+Una fila por cifra que el reporte citaba antes como «(bitácora)»: presupuesto en espacio
+libre hasta el cerro, pronóstico con *n* = 2 desde el mejor punto de banco, sensibilidad
+del receptor y RTT de red. Lo genera `../scripts/d68_cifras_enlace.py` a partir de
+`telemetria.csv`, `sitios.csv`, `../borradores/t1_cifras/rtt_uplink_txack.csv` y de
+constantes documentadas en `docs/` y en las hojas de datos de Semtech, citadas por
+nombre, revisión y tabla.
+
+| Columna | Descripción |
+|---|---|
+| `id` | Identificador estable de la cifra (p. ej. `prx_espacio_libre_cerro`). |
+| `cifra` | Qué es, en una frase. |
+| `valor`, `unidad` | Valor calculado (2 decimales) y unidad. Vacío si la cifra no se puede reproducir. |
+| `metodo` | Fórmula o método. |
+| `entradas` | Valores de entrada con los que se calculó. |
+| `fuente` | Archivo del repositorio, apartado o tabla de la hoja de datos de donde sale cada entrada. |
+| `reproducible` | `sí`; `sí (derivada)` si se calcula a partir de valores tabulados pero no está en la tabla; `sí (inferido)` si es una cota indirecta; `no` si no hay datos publicados con que rehacerla; `no aplica` en las notas. |
+| `cita_reporte` | Apartado del reporte que la usa. |
+| `nota` | Variantes, diferencias con la bitácora y límites. |
+
+Notas:
+
+- La potencia de transmisión es 22 dBm: RadioLib recorta a ese valor, el máximo del SX1262,
+  los 30 dBm de PIRE de US915 (`docs/PRUEBA-RF-BANCO.md` §1). El diseño de
+  `docs/EXPERIMENTO.md` §4.4 usaba 20 dBm; esa variante va en su propia fila.
+- La ganancia de 2 dBi de la antena de la sonda es un valor asumido, no medido.
+- La distancia al cerro (15,266 km) y la del punto de banco ESE (0,229 km) son las
+  documentadas en `docs/`. Con la resolución de 0,1 km de `telemetria.csv` y `sitios.csv`,
+  el pronóstico cambia 1,1 dB; va en su propia fila.
+- La sensibilidad es la de la radio de la sonda (SX1276 y SX1262). En los uplinks el
+  receptor es el gateway, cuya hoja de datos no está en el repositorio. La hoja del SX1262
+  solo tabula SF7 y SF12 a 125 kHz: SF8-SF10 se derivan y van marcadas `sí (derivada)`.
+- El RTT de ~180 ms no tiene serie de medidas publicada. Se registra su procedencia y cómo
+  medirlo, sin valor. La fila `cota_red_uplink_txack_gw00` da una cota superior
+  reproducible, inferida de `latencias.csv`.
