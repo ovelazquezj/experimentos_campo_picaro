@@ -1,8 +1,8 @@
 # Protocolo experimental — Radiosonda PICARO sobre LoRaWAN
 
 **Proyecto:** pruebas_terreno
-**Versión del protocolo:** 1.2
-**Fecha de redacción:** 2026-07-18 · **Revisado:** 2026-07-19
+**Versión del protocolo:** 1.3
+**Fecha de redacción:** 2026-07-18 · **Revisado:** 2026-07-19 · 2026-12-19 (rev. 1.3)
 **Estado:** pre-registrado (redactado **antes** de la toma de datos)
 
 > Este documento fija objetivos, hipótesis, criterios numéricos y plan de
@@ -31,6 +31,13 @@
 > variable controlada que no correspondía al firmware real: el OLED **no** se apaga
 > solo (§3.3). El procedimiento operativo detallado vive en
 > [`MANUAL-DE-CAMPO.md`](MANUAL-DE-CAMPO.md).
+>
+> **Revisión 1.3 (2026-12-19), después de la primera campaña y antes de la segunda.**
+> Dos cambios, sin tocar ningún criterio numérico. (1) La colocación de la sonda pasa a
+> ser una condición controlada, fijada en el §3.1 del manual (A-09, D-69), y un PDR por
+> debajo del 80 % en URBANO móvil se reporta como resultado, no como fallo (§9.2,
+> §10.2). (2) Se añade la **Adenda 2** al final: el diseño de la segunda campaña, que
+> mide la Clase C (H4) en TERRAZA y CERRO16 con más de una jornada por escenario.
 
 ---
 
@@ -540,8 +547,9 @@ puede fallar, y la hoja tiene que seguir sirviendo.
 | Modo de desplazamiento | estático / a pie / vehículo a ~40 km/h |
 | Ruta seguida | descripción o traza |
 | Obstáculos a la vista | arbolado denso tramo km 3–4 |
-| Altura de la sonda sobre el suelo | 1,5 m (en mano) |
+| Altura de la sonda sobre el suelo | 1,5 m (apoyada; en mano no, desde la rev. 1.3) |
 | Orientación de la antena | vertical |
+| Colocación (rev. 1.3, §3.1 del manual) | fuera del vehículo, sujeta / asomada · vista al mástil: sí / no |
 | Incidencias | pérdida de fix en túnel 17:31–17:33 |
 
 ### 6.4 Dependencia crítica: el device profile del servidor
@@ -715,6 +723,15 @@ En el escenario 1 el recorrido no será idéntico entre corridas.
 **Mitigación:** ruta predefinida y anotada en la hoja de campo; análisis de PDR
 **por tramo de distancia**, no agregado, para reducir el efecto de la geometría.
 
+**Colocación de la sonda (revisión 1.3, A-09).** En la Serie 1 la colocación no
+estaba fijada: la sonda iba dentro del vehículo, y la carrocería cuesta de 10 a
+20 dB. Desde la revisión 1.3 la colocación es una **variable controlada**: antena
+vertical, despejada, fuera del vehículo o con la antena asomada, nunca bajo una losa,
+e igual en las corridas A y C. Las reglas están en el §3.1 de
+[`MANUAL-DE-CAMPO.md`](MANUAL-DE-CAMPO.md), y la hoja de campo registra cómo iba
+colocada en cada corrida. Las corridas de la Serie 1 se analizan sabiendo que no
+cumplían esta condición.
+
 ### 9.3 Caída de tensión de batería (confusor entre H3 y H1)
 
 Este es el confusor más sutil del diseño. A medida que la batería se descarga, la
@@ -839,6 +856,17 @@ saber si el dato es fiable.
 
 Umbral de **cobertura útil** en los escenarios 1 y 2: **PDR ≥ 80 %**. En CERRO16
 el umbral es del 50 % por las razones expuestas en H5.
+
+**URBANO móvil por debajo del umbral (revisión 1.3, A-09, D-69).** El criterio no
+cambia: sigue siendo PDR ≥ 80 %. Lo que se fija es cómo se lee. En URBANO la sonda va
+en vehículo, sin línea de vista y alejándose del gateway, y es posible que no alcance
+el 80 %. Si no lo alcanza, **se reporta como resultado del experimento**: el escenario
+no tiene cobertura útil con este criterio, y el informe dice hasta qué distancia sí la
+tiene (§8.3, gráfica 2). No es un fallo de método ni del equipo, y la corrida no se
+repite por ese motivo. Esto vale solo si la corrida está completa (300 uplinks, §5.2),
+el equipo transmitió sin errores locales y la sonda se colocó según el §3.1 del
+manual. Si falla alguna de esas condiciones, la corrida no mide el escenario y se
+trata como parcial o inválida.
 
 ### 10.3 Entregables
 

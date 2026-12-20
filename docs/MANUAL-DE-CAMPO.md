@@ -92,6 +92,7 @@ pulsación.
 | ☐ | Batería por encima del 80 % (una corrida son ~40 min) |
 | ☐ | microSD insertada — **sin ella la corrida no es analizable** |
 | ☐ | Antena atornillada. Transmitir sin antena daña el SX1262 |
+| ☐ | Sabes cómo vas a colocar la sonda en ese escenario (§3.1) |
 | ☐ | El gateway aparece conectado en la consola del servidor |
 | ☐ | Sabes qué corrida vas a hacer y con qué clase |
 | ☐ | Portátil o móvil con acceso al servidor, para el perfil (§4) |
@@ -108,6 +109,72 @@ La microSD no es opcional ni un respaldo. Es el **denominador del PDR**: el serv
 solo ve lo que llegó, y sin el registro de lo que se envió no hay forma de distinguir
 «no se transmitió» de «se perdió en el aire». Una corrida sin microSD hay que
 repetirla entera.
+
+### 3.1 Cómo se coloca la sonda (A-09, D-69)
+
+Esta sección es la regla fija para **todas** las corridas. Sustituye a la nota del
+§14.3, que era solo para la jornada del 2026-08-30.
+
+**Por qué importa.** La Serie 1 dio un PDR del 3 al 69 %. Cuatro pruebas de banco con
+el mismo equipo dieron del 96,7 al 100 %. El equipo está sano: lo que cambió fue el
+punto de medida y cómo iba colocada la sonda (`PRUEBA-RF-BANCO.md`, §9 y §10).
+
+**Las reglas:**
+
+1. **Antena vertical, siempre.** Atornillada y apretada en el conector de LoRa.
+   Tumbada pierde varios dB por polarización cruzada.
+2. **Antena despejada.** Nada metálico pegado a ella. Apoyada, no en la mano ni
+   pegada al cuerpo, y al menos a un metro del suelo.
+3. **Nunca bajo una losa.** Mide al aire libre. El 19 de julio, a menos de 110 m del
+   gateway y con la losa de un inmueble de por medio, el RSSI osciló de −59 a
+   −118 dBm. Una losa de concreto entre la sonda y el gateway cuesta más que
+   kilómetros de distancia.
+4. **URBANO: la sonda fuera del vehículo**, o al menos con la antena asomada. La
+   carrocería cuesta fácilmente de 10 a 20 dB, y en la Serie 1 las corridas URBANO
+   iban dentro. La sonda va **sujeta**: no puede caerse con el vehículo en marcha.
+   Usa la misma forma de montaje en todas las corridas URBANO.
+5. **TERRAZA: comprueba la orientación antes de arrancar.** El gateway queda al
+   **ESE (118°)**. La terraza debe dar a ese lado, sin el pretil ni los pisos de
+   arriba en medio (D-19).
+6. **CERRO16: el cuerpo fuera de la línea hacia el gateway** (rumbo 74° desde el
+   cerro, mirando hacia la ciudad). Una persona delante de la antena es un obstáculo
+   de varios dB.
+7. **En los escenarios fijos, el mismo punto cada vez.** TERRAZA y CERRO16 se miden
+   desde el mismo punto y a la misma altura en todas las corridas y jornadas. Si el
+   punto cambia, la corrida no es comparable con las otras.
+8. **A y C, colocadas igual.** El par A/C de un escenario es el control del
+   experimento (H2). Si cambias la colocación entre las dos, el control deja de
+   servir.
+
+**Lo que no hace falta vigilar:**
+
+- **El tinaco del gateway.** Está 1 m por debajo de la antena y no la tapa
+  (verificado en sitio el 2026-08-29).
+- **Un rumbo «malo».** No hay sector ciego. El punto ONO del banco, a 260 m, dio
+  −101,4 dBm y aun así entregó el 96,7 %. Ese RSSI bajo es *shadowing* urbano: depende
+  de si el punto concreto tiene vista al mástil, no del gateway.
+
+**Anótalo en la hoja de campo**, en cada corrida: altura de la sonda, orientación de
+la antena, dentro o fuera del vehículo (y cómo iba montada), y si había vista al
+mástil.
+
+### 3.2 PDR bajo en URBANO móvil: es un resultado, no un fallo
+
+En URBANO la sonda va en vehículo, sin línea de vista y alejándose hasta varios
+kilómetros. **Es posible que no alcance el PDR ≥ 80 %** del criterio. Si pasa, **se
+reporta como resultado del experimento**: documenta hasta dónde llega el enlace en
+ciudad. No es un fallo del equipo ni del método, y **no se repite la corrida por
+eso**.
+
+Se considera resultado **solo si** se cumplen las dos condiciones:
+
+- la sonda se colocó según el §3.1, y está anotado en la hoja de campo;
+- el equipo funcionó: en `TX n/300 OK m` los dos números no se separan (§8), y la
+  corrida llegó a los 300 uplinks.
+
+Si falla la primera, la corrida no mide el escenario: anótalo y repítela. Si falla la
+segunda, es un problema del equipo (§12) o una corrida parcial (§9), no un resultado
+de cobertura.
 
 ---
 
@@ -902,6 +969,9 @@ no ve uplinks a los dos minutos, comprueba la antena y su verticalidad antes de
 dar la corrida por buena — hay cobertura de datos en la cima para consultarlo.
 
 ### 14.3 Cómo se coloca la sonda (esto cambió tras la Serie 1)
+
+> **Desde el 2026-12-19 (D-69) la regla vigente está en el §3.1**, para todas las
+> corridas. Esta nota se conserva como registro de la jornada.
 
 En la Serie 1 el PDR quedó muy por debajo del objetivo, y el diagnóstico apunta
 al **cómo**, no al equipo: a 300 m el mismo equipo entrega el 97 %.
