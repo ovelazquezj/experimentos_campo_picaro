@@ -1,0 +1,773 @@
+TY  - CPAPER
+TI  - Testing Next-Generation Telemetry Using LoRaWAN On High-Altitude Balloons
+AU  - Krueger, Jason
+AU  - Bergmaier, Phil
+PY  - 2024
+T2  - Academic High Altitude Conference (AHAC)
+DO  - 10.31274/ahac.18022
+UR  - https://doi.org/10.31274/ahac.18022
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo metadatos y resumen indexado; texto completo no accesible (bloqueo anti-bots). Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - krueger2024
+ER  - 
+
+TY  - JOUR
+TI  - Dynamic Characterization of a High-Altitude Balloon during a Flight Campaign for the Detection of ISM Radio Background in the Stratosphere
+AU  - Gemignani, Matteo
+AU  - Marcuccio, Salvo
+PY  - 2021
+JO  - Aerospace
+VL  - 8
+IS  - 1
+SP  - 21
+DO  - 10.3390/aerospace8010021
+UR  - https://doi.org/10.3390/aerospace8010021
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - gemignani2021
+ER  - 
+
+TY  - CPAPER
+TI  - LoRa based remote expendable radiosonde network for environmental observations
+AU  - Abdunabiev, Shahbozbek
+AU  - Pasero, Eros Gian Alessandro
+AU  - Tordella, Daniela
+PY  - 2023
+T2  - IEEE International Workshop on Metrology for Industry 4.0 & IoT (MetroInd4.0&IoT)
+SP  - 78
+EP  - 83
+DO  - 10.1109/metroind4.0iot57462.2023.10180026
+UR  - https://doi.org/10.1109/metroind4.0iot57462.2023.10180026
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - abdunabiev2023
+ER  - 
+
+TY  - CPAPER
+TI  - Demonstration of LoRa-Equipped Balloon Relays for Low-Cost Non-Terrestrial Networks
+AU  - Iizuka, Tatsuya
+AU  - Kouhei, Suzaki
+AU  - Teruhi, Shigeru
+AU  - Sugidachi, Takuji
+AU  - Shimizu, Kensaku
+AU  - Endo, Naoto
+AU  - Matsubara, Hiroshi
+AU  - Hisada, Masaki
+PY  - 2025
+T2  - International Conference on Communications
+SP  - 1464
+EP  - 1469
+DO  - 10.1109/icc52391.2025.11161343
+UR  - https://doi.org/10.1109/icc52391.2025.11161343
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1;P3.
+KW  - PiCARO D-68
+KW  - P1;P3
+ID  - iizuka2025
+ER  - 
+
+TY  - CPAPER
+TI  - WiP: Experimental Demonstration of Balloon-Scattered Atmospheric Sensing Devices
+AU  - Iizuka, Tatsuya
+AU  - Kim, Damyon
+AU  - Okubo, Naomi
+AU  - Yamamoto, Ryusuke
+AU  - Endo, Naoto
+AU  - Matsubara, Hiroshi
+AU  - Morita, Naoto
+AU  - Sasatani, Takuya
+PY  - 2026
+T2  - ACM Annual International Conference on Mobile Computing and Networking (MobiCom)
+SP  - 1533
+EP  - 1535
+DO  - 10.1145/3795866.3844738
+UR  - https://doi.org/10.1145/3795866.3844738
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1;P3.
+KW  - PiCARO D-68
+KW  - P1;P3
+ID  - iizuka2026
+ER  - 
+
+TY  - JOUR
+TI  - Fly-around-the-World Near-Space Picosatellite for Cost-Effective School Space Projects
+AU  - Techavijit, Pirada
+AU  - Sukchalerm, Polkit
+AU  - Wongphuangfuthaworn, Natthapong
+AU  - Kiyapaet, Sureepon
+PY  - 2024
+JO  - Aerospace
+VL  - 11
+IS  - 7
+SP  - 557
+DO  - 10.3390/aerospace11070557
+UR  - https://doi.org/10.3390/aerospace11070557
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - techavijit2024
+ER  - 
+
+TY  - JOUR
+TI  - Analysis of Latency and MAC-Layer Performance for Class A LoRaWAN
+AU  - Sorensen, Rene Brandborg
+AU  - Kim, Dong Min
+AU  - Nielsen, Jimmy Jessen
+AU  - Popovski, Petar
+PY  - 2017
+JO  - IEEE Wireless Communications Letters
+VL  - 6
+IS  - 5
+SP  - 566
+EP  - 569
+DO  - 10.1109/lwc.2017.2716932
+UR  - https://doi.org/10.1109/lwc.2017.2716932
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - sorensen2017
+ER  - 
+
+TY  - CPAPER
+TI  - Comparison of LoRaWAN classes and their power consumption
+AU  - Cheong, Phui San
+AU  - Bergs, Johan
+AU  - Hawinkel, Chris
+AU  - Famaey, Jeroen
+PY  - 2017
+T2  - IEEE Symposium on Communications and Vehicular Technology in the Benelux (SCVT)
+SP  - 1
+EP  - 6
+DO  - 10.1109/scvt.2017.8240313
+UR  - https://doi.org/10.1109/scvt.2017.8240313
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - cheong2017
+ER  - 
+
+TY  - JOUR
+TI  - Assessing a Methodology for Evaluating the Latency of IPv6 with SCHC Compression in LoRaWAN Deployments
+AU  - Sisinni, Emiliano
+AU  - Carvalho, Dhiego Fernandes
+AU  - Depari, Alessandro
+AU  - Bellagente, Paolo
+AU  - Flammini, Alessandra
+AU  - Pasetti, Marco
+AU  - Rinaldi, Stefano
+AU  - Ferrari, Paolo
+PY  - 2023
+JO  - Sensors
+VL  - 23
+IS  - 5
+SP  - 2407
+DO  - 10.3390/s23052407
+UR  - https://doi.org/10.3390/s23052407
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo (tablas 2-4 y montaje). Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - sisinni2023
+ER  - 
+
+TY  - JOUR
+TI  - RTPL: A Real-Time Communication Protocol for LoRa Network
+AU  - Fahmida, Sezana
+AU  - Jain, Aakriti
+AU  - Modekurthy, Venkata Prashant
+AU  - Ismail, Dali
+AU  - Saifullah, Abusayeed M.
+PY  - 2024
+JO  - ACM Transactions on Embedded Computing Systems
+VL  - 24
+IS  - 1
+SP  - 1
+EP  - 31
+DO  - 10.1145/3702209
+UR  - https://doi.org/10.1145/3702209
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: resumen; cifras de latencia de la version IoTDI 2022 vistas solo en un resumen de busqueda. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - fahmida2024
+ER  - 
+
+TY  - JOUR
+TI  - Designing a Reliable and Low-Latency LoRaWAN Solution for Environmental Monitoring in Factories at Major Accident Risk
+AU  - Tamang, Dinesh
+AU  - Pozzebon, Alessandro
+AU  - Parri, Lorenzo
+AU  - Fort, Ada
+AU  - Abrardo, Andrea
+PY  - 2022
+JO  - Sensors
+VL  - 22
+IS  - 6
+SP  - 2372
+DO  - 10.3390/s22062372
+UR  - https://doi.org/10.3390/s22062372
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - tamang2022
+ER  - 
+
+TY  - JOUR
+TI  - Hybrid LoRaWAN–MQTT Architecture for Portable Smart Greenhouses: Cross-Layer Validation of Latency, Energy, and ADMR Trade-Offs
+AU  - Perdana, Doan
+AU  - Lorenz, Pascal
+AU  - Hartati, Sri
+AU  - Fadlilah, Umi
+AU  - Handoyo, Gani Cahyo
+PY  - 2025
+JO  - IEEE Access
+VL  - 13
+SP  - 212058
+EP  - 212082
+DO  - 10.1109/access.2025.3643617
+UR  - https://doi.org/10.1109/access.2025.3643617
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - perdana2025
+ER  - 
+
+TY  - JOUR
+TI  - Experimental analysis of LoRaWAN class B synchronization: Towards NTN-integrated IoT networks
+AU  - Amador, María Ángeles
+AU  - Garrido-Hidalgo, Celia
+AU  - Roda-Sánchez, Luis
+AU  - Garrido-Martínez, Elena
+AU  - Olivares, Teresa
+PY  - 2026
+JO  - Computer Networks
+VL  - 282
+SP  - 112268
+DO  - 10.1016/j.comnet.2026.112268
+UR  - https://doi.org/10.1016/j.comnet.2026.112268
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - amador2026
+ER  - 
+
+TY  - JOUR
+TI  - A systematic literature review on downlink frames in LoRaWAN
+AU  - Jebril, Akram H.
+AU  - Rashid, Rozeha A.
+PY  - 2022
+JO  - Computers & Electrical Engineering
+VL  - 101
+SP  - 108006
+DO  - 10.1016/j.compeleceng.2022.108006
+UR  - https://doi.org/10.1016/j.compeleceng.2022.108006
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo metadatos (sin resumen disponible). Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - jebril2022
+ER  - 
+
+TY  - JOUR
+TI  - Closing the gap between The Things Network and the optimal downlink scheduler
+AU  - Fernández Hernández, Carlos
+AU  - Caillouet, Christelle
+AU  - Guitton, Alexandre
+AU  - Iova, Oana
+AU  - Valois, Fabrice
+PY  - 2026
+JO  - Computer Communications
+VL  - 260
+SP  - 108699
+DO  - 10.1016/j.comcom.2026.108699
+UR  - https://doi.org/10.1016/j.comcom.2026.108699
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1.
+KW  - PiCARO D-68
+KW  - P1
+ID  - fernandez2026
+ER  - 
+
+TY  - JOUR
+TI  - Performance of a low-power wide-area network based on LoRa technology: Doppler robustness, scalability, and coverage
+AU  - Petäjäjärvi, Juha
+AU  - Mikhaylov, Konstantin
+AU  - Pettissalo, Marko
+AU  - Janhunen, Janne
+AU  - Iinatti, Jari
+PY  - 2017
+JO  - International Journal of Distributed Sensor Networks
+VL  - 13
+IS  - 3
+SP  - 155014771769941
+DO  - 10.1177/1550147717699412
+UR  - https://doi.org/10.1177/1550147717699412
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P1;P3.
+KW  - PiCARO D-68
+KW  - P1;P3
+ID  - petajajarvi2017
+ER  - 
+
+TY  - JOUR
+TI  - A Propagation Study of LoRa P2P Links for IoT Applications: The Case of Near-Surface Measurements over Semitropical Rivers
+AU  - Gutiérrez-Gómez, A.
+AU  - Rangel, Víctor
+AU  - Edwards, R.M.
+AU  - Davis, John G.
+AU  - Aquino-Santos, Raúl
+AU  - López-De la Cruz, Jesús
+AU  - Mendoza‐Cano, Oliver
+AU  - López-Guerrero, Miguel
+AU  - Geng, Yu
+PY  - 2021
+JO  - Sensors
+VL  - 21
+IS  - 20
+SP  - 6872
+DO  - 10.3390/s21206872
+UR  - https://doi.org/10.3390/s21206872
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo (tabla 7). Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - gutierrezgomez2021
+ER  - 
+
+TY  - JOUR
+TI  - Large-Scale Modeling and Analysis of Uplink and Downlink Channels for LoRa Technology in Suburban Environments
+AU  - da Silva Batalha, Iury
+AU  - Lopes, Andreia Vanessa Rodrigues
+AU  - Lima, Wirlan Gomes
+AU  - Barbosa, Yuri H. S.
+AU  - de Alcântara Neto, Miércio Cardoso
+AU  - Barros, Fabrício J. B.
+AU  - Cavalcante, Gervásio P. S.
+PY  - 2022
+JO  - IEEE Internet of Things Journal
+VL  - 9
+IS  - 23
+SP  - 24477
+EP  - 24491
+DO  - 10.1109/jiot.2022.3191639
+UR  - https://doi.org/10.1109/jiot.2022.3191639
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen; exponentes por ruta tomados de la tabla 12 de Azevedo y Mendonca (2024). Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - batalha2022
+ER  - 
+
+TY  - JOUR
+TI  - LoRa Technology Propagation Models for IoT Network Planning in the Amazon Regions
+AU  - Lima, Wirlan Gomes
+AU  - Lopes, Andreia Vanessa Rodrigues
+AU  - Cardoso, Caio M. M.
+AU  - Araújo, Jasmine
+AU  - de Alcântara Neto, Miércio Cardoso
+AU  - Tostes, Maria Emília de Lima
+AU  - do Nascimento, Andréia Antloga
+AU  - Rodríguez, Mauricio
+AU  - Barros, Fabrício J. B.
+PY  - 2024
+JO  - Sensors
+VL  - 24
+IS  - 5
+SP  - 1621
+DO  - 10.3390/s24051621
+UR  - https://doi.org/10.3390/s24051621
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo (tabla 5). Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - lima2024
+ER  - 
+
+TY  - CPAPER
+TI  - Statistical Characterization of Path-Loss for 900 MHz LoRa Using a Bike-Share IoT Network
+AU  - Eraso-Misnaza, Sebastian
+AU  - Eraso-Trejo, Juan G.
+AU  - Fajardo, Dario F.
+AU  - Viteri-Mera, Carlos A.
+PY  - 2021
+T2  - IEEE World Forum on Internet of Things (WF-IoT)
+SP  - 759
+EP  - 764
+DO  - 10.1109/wf-iot51360.2021.9595396
+UR  - https://doi.org/10.1109/wf-iot51360.2021.9595396
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - erasomisnaza2021
+ER  - 
+
+TY  - JOUR
+TI  - Adaptation of Propagation Models to Improve the Coverage Range Prediction of LoRaWAN Technology at 915 MHz in an Urban Environment
+AU  - Suarez-Suarez, Carlos René
+AU  - Rueda, Diego F.
+AU  - Timaná-Eraso, Luis Carlos
+AU  - Leon-Leon, Jose
+PY  - 2023
+JO  - International Journal of Electronics and Telecommunications
+VL  - 69
+IS  - 4
+SP  - 733
+EP  - 744
+DO  - 10.24425/ijet.2023.147695
+UR  - https://doi.org/10.24425/ijet.2023.147695
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo, lectura parcial (montaje y resumen). Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - suarez2023
+ER  - 
+
+TY  - JOUR
+TI  - LoRaWAN Path Loss Measurements in an Urban Scenario including Environmental Effects
+AU  - González Palacio, Mauricio
+AU  - Tobón, Diana P.
+AU  - Sepulveda-Cano, Lina Maria
+AU  - Rúa, Santiago
+AU  - Pau, Giovanni
+AU  - Le, Long Bao
+PY  - 2023
+JO  - Data
+VL  - 8
+IS  - 1
+SP  - 4
+DO  - 10.3390/data8010004
+UR  - https://doi.org/10.3390/data8010004
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - gonzalezpalacio2023
+ER  - 
+
+TY  - JOUR
+TI  - Estudio de la cobertura de una red de LoRaWAN
+AU  - Bruno, Nahuel Hernán
+AU  - Gorosito, Rocio Ailén
+AU  - Bierzychudek, Marcos Eduardo
+PY  - 2026
+JO  - Elektron
+VL  - 10
+IS  - 1
+SP  - 5
+EP  - 11
+DO  - 10.37537/rev.elektron.10.1.233.2026
+UR  - https://doi.org/10.37537/rev.elektron.10.1.233.2026
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo, lectura parcial (montaje, resultados y conclusiones). Pregunta(s): P2;P3.
+KW  - PiCARO D-68
+KW  - P2;P3
+ID  - bruno2026
+ER  - 
+
+TY  - JOUR
+TI  - A Critical Review of the Propagation Models Employed in LoRa Systems
+AU  - Azevedo, J.A.R.
+AU  - Mendonça, Fábio
+PY  - 2024
+JO  - Sensors
+VL  - 24
+IS  - 12
+SP  - 3877
+DO  - 10.3390/s24123877
+UR  - https://doi.org/10.3390/s24123877
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo, lectura parcial (tabla 12). Pregunta(s): P2;P3.
+KW  - PiCARO D-68
+KW  - P2;P3
+ID  - azevedo2024
+ER  - 
+
+TY  - JOUR
+TI  - Measurements and Models of 915 MHz LoRa Radio Propagation in an Underground Gold Mine
+AU  - Branch, Philip
+PY  - 2022
+JO  - Sensors
+VL  - 22
+IS  - 22
+SP  - 8653
+DO  - 10.3390/s22228653
+UR  - https://doi.org/10.3390/s22228653
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P2.
+KW  - PiCARO D-68
+KW  - P2
+ID  - branch2022
+ER  - 
+
+TY  - JOUR
+TI  - Experimental Comparison and Empirical Path Loss Modeling of LoRa Communication in Line-of-Sight and Forest Environments at 923 MHz
+AU  - Boonlom, Kamol
+AU  - Khonrang, Jarun
+AU  - Akkaraekthalin, Prayoot
+AU  - Chudpooti, Nonchanutt
+PY  - 2026
+JO  - Sensors
+VL  - 26
+IS  - 10
+SP  - 3192
+DO  - 10.3390/s26103192
+UR  - https://doi.org/10.3390/s26103192
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P2;P3.
+KW  - PiCARO D-68
+KW  - P2;P3
+ID  - boonlom2026
+ER  - 
+
+TY  - JOUR
+TI  - Tracking Boats on Amazon Rivers—A Case Study with the LoRa/LoRaWAN
+AU  - Rodrigues, Marlos
+AU  - dos Santos, Alyson
+AU  - Lima, Hillermann
+AU  - Nogueira, Warley
+AU  - de Lucena, Vicente Ferreira
+PY  - 2025
+JO  - Sensors
+VL  - 25
+IS  - 2
+SP  - 496
+DO  - 10.3390/s25020496
+UR  - https://doi.org/10.3390/s25020496
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P2;P3.
+KW  - PiCARO D-68
+KW  - P2;P3
+ID  - rodrigues2025
+ER  - 
+
+TY  - CPAPER
+TI  - On the coverage of LPWANs: range evaluation and channel attenuation model for LoRa technology
+AU  - Petäjäjärvi, Juha
+AU  - Mikhaylov, Konstantin
+AU  - Roivainen, Antti
+AU  - Hänninen, Tuomo
+AU  - Pettissalo, Marko
+PY  - 2015
+T2  - International Conference on ITS Telecommunications
+SP  - 55
+EP  - 59
+DO  - 10.1109/itst.2015.7377400
+UR  - https://doi.org/10.1109/itst.2015.7377400
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - petajajarvi2015
+ER  - 
+
+TY  - JOUR
+TI  - LoRa Mobile-To-Base-Station Channel Characterization in the Antarctic
+AU  - Gaelens, Johnny
+AU  - Van Torre, Patrick
+AU  - Verhaevert, Jo
+AU  - Rogier, Hendrik
+PY  - 2017
+JO  - Sensors
+VL  - 17
+IS  - 8
+SP  - 1903
+DO  - 10.3390/s17081903
+UR  - https://doi.org/10.3390/s17081903
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - gaelens2017
+ER  - 
+
+TY  - CPAPER
+TI  - Measurement and characterization of dual-band LoRa communication in the Antarctic
+AU  - Van Torre, Patrick
+AU  - Gaelens, Johnny
+AU  - Verhaevert, Jo
+AU  - Rogier, Hendrik
+PY  - 2018
+T2  - European Conference on Antennas and Propagation
+SP  - 110 (5 pp.)
+DO  - 10.1049/cp.2018.0469
+UR  - https://doi.org/10.1049/cp.2018.0469
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - vantorre2018
+ER  - 
+
+TY  - JOUR
+TI  - Known and Unknown Facts of LoRa: Experiences from a Large-scale Measurement Study
+AU  - Liando, Jansen Christian
+AU  - Gamage, Amalinda
+AU  - Tengourtius, Agustinus W.
+AU  - Li, Mo
+PY  - 2019
+JO  - ACM Transactions on Sensor Networks
+VL  - 15
+IS  - 2
+SP  - 1
+EP  - 35
+DO  - 10.1145/3293534
+UR  - https://doi.org/10.1145/3293534
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - liando2019
+ER  - 
+
+TY  - CPAPER
+TI  - Automated estimation of link quality for LoRa: a remote sensing approach
+AU  - Demetri, Silvia
+AU  - Zúñiga, Marco Antonio
+AU  - Picco, Gian Pietro
+AU  - Kuipers, Fernando A.
+AU  - Bruzzone, Lorenzo
+AU  - Telkamp, Thomas
+PY  - 2019
+T2  - ACM/IEEE International Conference on Information Processing in Sensor Networks (IPSN)
+SP  - 145
+EP  - 156
+DO  - 10.1145/3302506.3310396
+UR  - https://doi.org/10.1145/3302506.3310396
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - demetri2019
+ER  - 
+
+TY  - JOUR
+TI  - Characterization of LoRa Point-to-Point Path Loss: Measurement Campaigns and Modeling Considering Censored Data
+AU  - Callebaut, Gilles
+AU  - Van der Perre, Liesbet
+PY  - 2020
+JO  - IEEE Internet of Things Journal
+VL  - 7
+IS  - 3
+SP  - 1910
+EP  - 1918
+DO  - 10.1109/jiot.2019.2953804
+UR  - https://doi.org/10.1109/jiot.2019.2953804
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - callebaut2020
+ER  - 
+
+TY  - CPAPER
+TI  - Throughput, Coverage and Scalability of LoRa LPWAN for Internet of Things
+AU  - Yousuf, Asif M.
+AU  - Rochester, Edward M.
+AU  - Ousat, Behnam
+AU  - Ghaderi, Majid
+PY  - 2018
+T2  - International Workshop on Quality of Service
+SP  - 1
+EP  - 10
+DO  - 10.1109/iwqos.2018.8624157
+UR  - https://doi.org/10.1109/iwqos.2018.8624157
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: texto completo, lectura parcial (resumen e introduccion). Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - yousuf2018
+ER  - 
+
+TY  - CPAPER
+TI  - Path Loss in Urban LoRa Networks: A Large-Scale Measurement Study
+AU  - Rademacher, Michael
+AU  - Linka, Hendrik
+AU  - Horstmann, Thorsten
+AU  - Henze, Martin
+PY  - 2021
+T2  - IEEE Vehicular Technology Conference
+SP  - 1
+EP  - 6
+DO  - 10.1109/vtc2021-fall52928.2021.9625531
+UR  - https://doi.org/10.1109/vtc2021-fall52928.2021.9625531
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - rademacher2021
+ER  - 
+
+TY  - JOUR
+TI  - Empowering Extreme Communication: Propagation Characterization of a LoRa-Based Internet of Things Network Using Hybrid Machine Learning
+AU  - Alobaidy, Haider A. H.
+AU  - Abdullah, Nor Fadzilah
+AU  - Nordin, Rosdiadee
+AU  - Behjati, Mehran
+AU  - Abu-Samah, Asma
+AU  - Maizan, Hasinah
+AU  - Singh, Mandeep Singh Jit
+PY  - 2024
+JO  - IEEE Open Journal of the Communications Society
+VL  - 5
+SP  - 3997
+EP  - 4023
+DO  - 10.1109/ojcoms.2024.3420229
+UR  - https://doi.org/10.1109/ojcoms.2024.3420229
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - alobaidy2024
+ER  - 
+
+TY  - JOUR
+TI  - Performance Evaluation of LoRa 920 MHz Frequency Band in a Hilly Forested Area
+AU  - Myagmardulam, Bilguunmaa
+AU  - Miura, Ryu
+AU  - Ono, Fumie
+AU  - Kagawa, Toshinori
+AU  - Shan, Lin
+AU  - Nakayama, Tadachika
+AU  - Kojima, Fumihide
+AU  - Baasandash, Choijil
+PY  - 2021
+JO  - Electronics
+VL  - 10
+IS  - 4
+SP  - 502
+DO  - 10.3390/electronics10040502
+UR  - https://doi.org/10.3390/electronics10040502
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - myagmardulam2021
+ER  - 
+
+TY  - JOUR
+TI  - Performance Evaluation of LoRa Considering Scenario Conditions
+AU  - Sanchez‐Iborra, Ramón
+AU  - Sánchez-Gómez, Jesús
+AU  - Ballesta-Viñas, Juan
+AU  - Cano, Maria‐Dolores
+AU  - Skármeta, Antonio
+PY  - 2018
+JO  - Sensors
+VL  - 18
+IS  - 3
+SP  - 772
+DO  - 10.3390/s18030772
+UR  - https://doi.org/10.3390/s18030772
+N1  - Verificado por DOI (doi.org) el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - sancheziborra2018
+ER  - 
+
+TY  - CPAPER
+TI  - LoRa from the City to the Mountains: Exploration of Hardware and Environmental Factors
+AU  - Iova, Oana
+AU  - Murphy, Amy L.
+AU  - Picco, Gian Pietro
+AU  - Ghiro, Lorenzo
+AU  - Molteni, Davide
+AU  - Ossi, Federico
+AU  - Cagnacci, Francesca
+PY  - 2017
+T2  - Proceedings of the 2017 International Conference on Embedded Wireless Systems and Networks (EWSN)
+SP  - 317
+EP  - 322
+UR  - https://hal.science/hal-01647149
+N1  - Sin DOI; registro HAL hal-01647149 verificado en OpenAlex el 2026-12-19. Alcance de lectura: solo resumen. Pregunta(s): P3.
+KW  - PiCARO D-68
+KW  - P3
+ID  - iova2017
+ER  - 
+
+TY  - ELEC
+TI  - LoRaWAN World Record Broken: 832km/517mi using 25mW
+AU  - The Things Network
+PY  - 2020
+DA  - 2020/04/21
+UR  - https://www.thethingsnetwork.org/article/lorawan-world-record-broken-twice-in-single-experiment-1
+N1  - Literatura gris, sin revision por pares. URL consultada el 2026-12-19; texto completo leido. Pregunta(s): P1; P3.
+KW  - PiCARO D-68
+KW  - P1; P3
+ID  - ttn2020record
+ER  - 
