@@ -971,3 +971,411 @@ Dos vías, no excluyentes:
 
 Reportar la autonomía a partir de corridas de 35–40 min habría producido una cifra
 con apariencia de medida y sin contenido. Es preferible declararlo aquí.
+
+---
+
+# Adenda 2 — Segunda campaña: Clase C (H4) en TERRAZA y CERRO16
+
+*Añadida el 2026-12-19 (D-68, D-69), antes de tomar ningún dato de la segunda
+campaña. Es un pre-registro: lo que no esté aquí y se analice después se declara
+exploratorio.*
+
+## A2.1 Por qué hace falta
+
+La primera campaña no midió la latencia propia de la Clase C (reporte, §4.3 y §7):
+
+- En la Serie 1 la hora de envío de los pings no se guardaba, y la mitad de las
+  sesiones corrió con la clase desajustada entre sonda y servidor.
+- Las dos sesiones de Clase C del cerro se quedaron sin uplinks: la sonda no completó
+  el join (A-11).
+- La latencia que sí hay es la emisión estimada en el servidor, no la recepción en la
+  sonda. El reloj de la sonda tenía desfases de minutos en el banco.
+- TERRAZA y CERRO16 tienen una sola sesión por clase.
+
+H4 sigue sin contrastarse y la pregunta P3 sigue abierta. Sin ese dato no hay
+artículo (D-68).
+
+## A2.2 Alcance y equipo
+
+| Elemento | Valor |
+|---|---|
+| Sonda | **T-Beam Supreme**, el mismo modelo que la primera campaña (D-69). Es la placa de reemplazo: la original se perdió (I-02). Una sola unidad física para **toda** la segunda campaña |
+| Firmware | Binario idéntico en todas las corridas; versión y *commit* anotados en cada jornada |
+| Escenarios | **TERRAZA** (DR3/SF7, fPort 13/14) y **CERRO16** (DR0/SF10, fPort 15/16). Intervalo 8 s y 300 uplinks por corrida, sin cambios (§5.1, §5.2) |
+| Clases | A y C en cada escenario |
+| Fuera de alcance | URBANO (móvil) y VUELO. La autonomía (H3) va en banco (A2.10) |
+| Servidor | El mismo ChirpStack. **Su configuración global no se toca** (D-36): si algo no cabe, se ajusta el experimento |
+
+## A2.3 Hipótesis
+
+**Confirmatorias** (ya estaban pre-registradas; no cambian):
+
+| ID | Enunciado | Criterio | Nivel de análisis |
+|---|---|---|---|
+| **H4** | La latencia del comando es sustancialmente menor en Clase C | mediana(C) ≤ **1 s** **y** mediana(A) ≥ **0,4 × intervalo** (3,2 s con 8 s); *U* de Mann-Whitney unilateral, α = 0,05 | Por escenario, con los pings de todas las jornadas |
+| **H2** | El PDR no difiere entre A y C (control) | Problema solo si χ² significativo (α = 0,05) **y** \|ΔPDR\| > 5 pp | Por escenario **y por jornada** |
+| **H5** | El enlace al cerro es viable | PDR ≥ 50 % y SNR mediano ≥ −15 dB | Por jornada y agregado, con IC de Wilson 95 % |
+| **H3** | La Clase C consume más | ΔĪ ≥ 3 mA, *t* pareado, α = 0,05 | Banco (A2.10) |
+
+**Aviso previo sobre H4.** El umbral de 1 s puede no cumplirse aunque la Clase C
+funcione bien. El reporte (§4.3) estima de 0,5 a 1 s de red hasta el gateway, más
+250–290 ms de tiempo en el aire por RX2. La única medida externa (SatLink 2026, otra
+sonda) da ≈ 1,5 s del encolado al `txack`. Se deja escrito **antes** de medir para
+que no se lea después como sorpresa. El criterio no se cambia.
+
+**Secundaria nueva** (se añade aquí, antes de los datos; ver A2.13):
+
+| ID | Enunciado | Criterio |
+|---|---|---|
+| **H4-R** | La Clase C reduce la latencia, aunque no baje de 1 s | mediana(A) − mediana(C) > 0 con *U* de Mann-Whitney unilateral, α = 0,05, y estimador de Hodges-Lehmann con IC 95 % **por encima de 0**. Además, la mediana de C es menor que la de A **en cada una de las jornadas** del escenario |
+
+H4-R responde a P3 («¿cuánto se reduce?») con una cifra y su intervalo. Si H4 falla
+solo por el umbral absoluto y H4-R se cumple, el informe dice exactamente eso.
+
+**Descriptivas** (sin contraste): fracción de pings entregados a la sonda por clase;
+descomposición de la latencia en red y aire (A2.4.4); PDR por canal (A-12).
+
+**H1** solo se puede evaluar en parte (dos escenarios de tres). Se reporta como
+comparación TERRAZA frente a CERRO16, declarada parcial.
+
+## A2.4 Variables y definición operativa de la latencia
+
+### A2.4.1 Variables
+
+| Tipo | Variable | Niveles o unidad |
+|---|---|---|
+| Independiente | Clase LoRaWAN **efectiva** | A, C. Es la que tiene congelada ChirpStack y la que corre la sonda; las dos deben coincidir (A2.6) |
+| Independiente | Escenario | TERRAZA, CERRO16 |
+| Bloque | Jornada | 1, 2, 3 por escenario (A2.5) |
+| Dependiente | Latencia del comando *L* | s, con resolución de ms |
+| Dependiente | Entrega del comando | recibido / no recibido por la sonda |
+| Dependiente | PDR, RSSI, SNR | como en §3.2 |
+| Controlada | Colocación de la sonda | §3.1 del manual, igual en A y C |
+| Controlada | Cadencia del ping | aleatoria, desfasada del uplink (A2.4.5) |
+| Registrada | Gateway que recibe y que emite | `gateway_id` en el uplink y en el `txack` |
+
+**Términos.** En el microservicio, una «sesión» es una corrida. En esta adenda,
+**jornada** es una visita a un escenario en un día distinto, con una corrida A y una
+corrida C. «Más de una sesión por escenario» (D-68, D-69) se cumple con **tres
+jornadas por escenario**.
+
+### A2.4.2 Definición
+
+> ***L* = *t*_rx − *t*_enc**
+>
+> - ***t*_enc** — instante en que el microservicio termina de encolar el ping en
+>   ChirpStack (`POST /api/devices/{devEui}/queue` respondido con éxito), en su reloj
+>   de sistema. Es la columna `ts` de la tabla `downlinks` (D-61): hoy se toma
+>   justo después de la respuesta.
+> - ***t*_rx** — instante en que el firmware de la sonda toma el downlink de la
+>   radio (`atender_downlink`), en UTC.
+
+*L* es la latencia de extremo a extremo tal como la ve la aplicación: incluye la
+llamada al API, la cola y el planificador de ChirpStack, el camino al gateway, el
+tiempo en el aire y la demora de la sonda en detectar el paquete. No se le resta
+nada. Se calcula **igual en A y en C**.
+
+El ping es el fPort 98, un byte con la secuencia, no confirmado (D-14, D-61). El par
+envío–recepción se une por **(corrida, secuencia)**. La secuencia es 1..255 y se
+reinicia en cada sesión; una corrida de 40 min lleva unos 40 pings, así que no da la
+vuelta. Como comprobación, *L* debe caer entre 0 y 600 s; si no, el par se marca y no
+entra en el análisis.
+
+### A2.4.3 Relojes y sincronía
+
+Los dos instantes se toman en relojes distintos. Los dos se refieren a **UTC**:
+
+| Extremo | Fuente de hora | Requisito | Estado hoy |
+|---|---|---|---|
+| Sonda | **GPS**: el pulso por segundo (PPS) del L76K marca el inicio exacto de cada segundo; la sentencia RMC dice qué segundo es. *t*_rx = segundo UTC del último PPS + tiempo transcurrido desde ese pulso, medido con el temporizador del ESP32 | Fix válido durante toda la corrida; edad del último PPS < 2 s | **Falta.** El firmware usa solo la hora de la RMC: resolución de 1 s y puede ir hasta ~1 s atrasada. El pin PPS existe en la placa pero no se usa (brecha F1) |
+| Microservicio | Reloj del sistema del servidor, sincronizado por NTP | Desfase con UTC ≤ 50 ms, medido y anotado al abrir y al cerrar cada sesión | **Sin verificar.** No se registra el desfase (brecha M4) |
+
+**Presupuesto de incertidumbre objetivo: ≤ 100 ms** en *L*. Sale de sumar el peor
+caso de cada término:
+
+| Término | Con las brechas cerradas | Hoy |
+|---|---|---|
+| Hora de la sonda | despreciable con PPS | hasta ~1 s (segundo entero de la RMC, sin fracción) |
+| Detección en la sonda | ≤ paso de sondeo de la Clase C, propuesto ≤ 50 ms (F2) | ≤ 200 ms |
+| Reloj del servidor | ≤ 50 ms (M4) | desconocido |
+| Duración del `POST` al API | se mide (M1) | desconocida |
+
+**Regla de evaluación.** El umbral absoluto de H4 (1 s) **solo se evalúa si se cumple
+el presupuesto de 100 ms**. Si la campaña se hace sin cerrar F1, F2, M1 y M4, la
+incertidumbre es del orden de 1 s y solo se evalúa **H4-R** (la diferencia A − C, que
+se espera de varios segundos). El informe dirá cuál de los dos casos aplicó.
+
+### A2.4.4 Descomposición (descriptiva)
+
+Si el microservicio captura el `txack` del gateway (brecha M2):
+
+*L* = (*t*_txack − *t*_enc) + (*t*_rx − *t*_txack)
+
+El primer término es red y servidor; el segundo, aire y detección. Ojo: el instante
+del `txack` depende del tipo de gateway (el SenseCAP por UDP confirma al recibir la
+orden; otros, al emitir; reporte §4.3). La descomposición solo se compara dentro del
+mismo gateway.
+
+### A2.4.5 Cadencia de los pings
+
+El ping se encola cada `PING_INTERVAL_S` = 60 s (D-61). Con uplinks cada 8 s, 60 s
+deja un resto de 4 s: los pings caen solo en **dos fases** del ciclo de uplink. En
+Clase A eso sesga la latencia, porque depende de cuánto falta para el siguiente
+uplink (el reporte ya vio el artefacto con 60 s sobre 20 s). En Clase C también
+importa si la sonda no escucha durante parte del ciclo (riesgo R-8).
+
+**Requisito:** pings en instantes **aleatorios** respecto al uplink, como ya pedía el
+§6.2. Propuesta: intervalo uniforme entre 50 y 70 s (brecha M3). Media de 60 s, ~40
+pings por corrida, y la fase recorre todo el ciclo de 8 s. Si M3 no está a tiempo,
+respaldo: `PING_INTERVAL_S` = 61 s. Como 61 y 8 no tienen divisores comunes, la fase
+recorre los 8 segundos del ciclo. Es determinista, pero no se queda en dos fases.
+
+## A2.5 Diseño de corridas y número de jornadas
+
+**Matriz: 2 escenarios × 2 clases × 3 jornadas = 12 corridas.**
+
+| Escenario | Jornada 1 | Jornada 2 | Jornada 3 |
+|---|---|---|---|
+| TERRAZA | A → C | C → A | A → C |
+| CERRO16 | C → A | A → C | C → A |
+
+- Cada jornada, en un **día distinto**. Las dos corridas de una jornada van
+  **consecutivas**, en el mismo punto y con la misma colocación (§5.3, §3.1 del
+  manual).
+- El orden se alterna entre jornadas y entre escenarios. Así la deriva de la hora del
+  día no cae siempre sobre la misma clase.
+- Un día puede tener una jornada de TERRAZA y otra de CERRO16. El orden de los dos
+  escenarios se anota y se alterna también.
+- Cada corrida: 300 uplinks a 8 s, ~40 min (D-23). Cada jornada: ~2 h con el montaje
+  y el cambio de clase.
+
+**Por qué tres jornadas.**
+
+1. **La unidad de réplica es la jornada, no el ping.** Los pings de una misma
+   corrida comparten canal, clima y colocación: no son independientes. Con una sola
+   jornada no se distingue el efecto de la clase de un mal día. La primera campaña
+   tuvo una sola sesión por clase en estos escenarios (§9.7, reporte §7).
+2. **Dos no bastan.** Si dos jornadas discrepan, no se sabe cuál es la atípica. Con
+   tres hay mediana entre días.
+3. **Tres es el mínimo para un contraste entre jornadas a α = 0,05.** Si se comparan
+   las 3 medianas de A con las 3 de C con una prueba exacta de permutación unilateral,
+   el *p* más pequeño posible es 1/20 = 0,05. Con dos jornadas sería 1/6 ≈ 0,17:
+   ningún resultado podría ser significativo.
+4. **Más de tres no compensa ahora.** Cada jornada del cerro es una subida. Si el
+   resultado queda en el límite, una cuarta jornada por escenario es la ampliación
+   natural, y se declara como tal.
+
+**Tamaño dentro de cada corrida.** Se mantiene lo pre-registrado:
+
+| Métrica | Por corrida | Por escenario y clase (3 jornadas) | Justificación |
+|---|---|---|---|
+| Uplinks | 300 | 900 | SE del PDR ≈ 2,3 pp por corrida con PDR ≈ 0,8 (§5.2); H2 sigue resoluble a 5 pp |
+| Pings encolados | ≥ 30 (≈ 40 esperados) | ≥ 90 | Con 90 pings recibidos, el IC 95 % de la mediana va de la observación 36 a la 55 en orden: estrecho frente a una diferencia esperada de varios segundos |
+
+**Potencia de H4.** La diferencia esperada es grande: mediana de Clase A ≈ 9,6 s en el
+cerro (reporte §4.3) frente a 1–2 s esperados en Clase C. Con 30 pings por grupo, una
+*U* de Mann-Whitney detecta con holgura una separación así. **El límite no es la
+potencia, sino la validez**: clase efectiva correcta (A2.6) y relojes (A2.4.3).
+
+## A2.6 Control de la clase efectiva
+
+La clase se verifica en **cada corrida**, por cuatro vías independientes:
+
+1. **Gate al abrir (D-60).** `POST /session/start` lee `classEnabled` de ChirpStack. Si
+   no coincide, rechaza con 409 y la sesión no se abre. Una corrida que se abre con
+   `class_unverified` **no entra** en el análisis de H4.
+2. **Re-join (D-62).** Tras un 409, la app ordena el re-join por BLE (`op = 0x03`) y
+   reintenta. Respaldo: apagar y encender la sonda (D-41).
+3. **En cada uplink.** El campo `deviceClassEnabled` que trae cada uplink debe
+   coincidir con la clase de la corrida en el **100 %** de los uplinks. El reporte
+   ya reconstruyó así la clase de la primera campaña (`clase_efectiva.csv`).
+4. **En cada downlink.** La columna `ventana` del `_dl.csv` de la microSD: en Clase A
+   solo `rx1` o `rx2`; en Clase C se esperan `rxc`. Un `rxc` en una corrida A, o una
+   corrida C sin ningún `rxc`, invalida la corrida para H4.
+
+**Para reducir re-joins:** antes de encender la sonda, se deja puesto el perfil de la
+**primera** corrida de la jornada. El join al encender congela ya la clase correcta.
+Así hay un solo cambio de clase por jornada.
+
+## A2.7 Criterios de aceptación
+
+**Corrida válida para H4.** Todas a la vez:
+
+- [ ] Sesión abierta sin 409 ni `class_unverified`, y el 100 % de los uplinks con la
+      clase correcta (A2.6, puntos 1 y 3).
+- [ ] Ventanas de recepción coherentes con la clase (A2.6, punto 4).
+- [ ] ≥ 30 pings encolados con *t*_enc registrado.
+- [ ] Hora de la sonda válida durante toda la corrida (fix GPS; con F1, PPS presente).
+- [ ] Desfase NTP del servidor anotado al abrir y al cerrar (con M4).
+- [ ] 300 uplinks enviados (D-23). Si no, es parcial: se marca y se repite (D-29).
+- [ ] Hoja de campo completa, con la colocación (§3.1 del manual) y las horas UTC.
+
+**Corrida válida para cobertura (H2, H5).** Las mismas, salvo las de pings y relojes.
+
+**Jornada válida.** Sus dos corridas son válidas. Si una no lo es, la jornada se
+repite completa otro día: una corrida suelta no tiene pareja para H2.
+
+**Campaña completa.** Tres jornadas válidas por escenario. Si no se llega, se
+reporta lo que hay y se declara cuántas faltaron.
+
+**Criterios por hipótesis:** los de A2.3. Además, para H4 y H4-R:
+
+- La entrega del comando se reporta aparte (pings recibidos / encolados, con IC de
+  Wilson).
+- La mediana de *L* se calcula sobre los pings recibidos. Como sensibilidad, también
+  sobre todos los encolados, contando los no recibidos como latencia infinita. Esa
+  mediana solo existe si se entregó más de la mitad.
+
+## A2.8 Riesgos y mitigaciones
+
+| # | Riesgo | Efecto sobre la medida | Mitigación |
+|---|---|---|---|
+| R-1 | **A-11 — MIC inválido tras un re-join.** Corregido en firmware (`rearmar_nodo`) y probado en banco, pero el re-join **por BLE desde la app** sigue sin probar | Es lo que dejó sin Clase C al cerro en septiembre | **Requisito previo** en banco con la T-Beam nueva: 10 cambios de clase seguidos por BLE (A→C→A…) sin un solo `Invalid MIC` en ChirpStack. En campo: un solo cambio de clase por jornada (A2.6). Si un re-join falla dos veces: apagar y encender. Si ChirpStack registra `Invalid MIC`: anotar la hora, parar y no gastar batería; la jornada se repite |
+| R-2 | **A-12 — pérdidas en 905,3 MHz** | Baja el PDR de forma no homogénea; en Clase A, un uplink perdido retrasa el ping un periodo más | PDR **por canal** en cada corrida. Ruido por canal que reporte el gateway, si lo expone (D-69). Ningún canal se excluye del análisis principal; si un canal cae, se reporta con y sin él |
+| R-3 | **A-13 — un solo gateway útil** | Si el SenseCAP cae, no hay datos. Si el GW00 vuelve durante la campaña, cambia la diversidad y el PDR deja de ser comparable | Antes de cada jornada, comprobar que el gateway **recibe paquetes**, no solo que envía latido. Registrar `gateway_id` en cada uplink y en cada `txack`. Reportar el PDR también **solo con el gateway de referencia**, para que sea comparable con la primera campaña |
+| R-4 | **D-41 — un join fallido aborta la corrida** | En el cerro, la corrida se pierde | El join va a SF10, el mismo alcance que la corrida. Un join fallido es un dato de cobertura, no de H4: se anota y la jornada se repite. Las corridas abortadas se guardan como corridas distintas (D-39) |
+| R-5 | **A-10 — `run_id` de la sonda y `run_label` del servidor distintos** | El cruce por nombre sale mal en silencio | Hasta que se implemente D-69 (A-10): anotar hora UTC de inicio y fin de cada corrida y cruzar por tiempo |
+| R-6 | **Relojes** | Sin PPS ni NTP verificado, la incertidumbre es ~1 s | A2.4.3: el umbral de 1 s solo se evalúa si se cumple el presupuesto de 100 ms |
+| R-7 | **Fase del ping** | Con 60 s fijos, solo dos fases del ciclo de uplink | A2.4.5: cadencia aleatoria (M3) o 61 s |
+| R-8 | **La sonda puede no escuchar en Clase C durante todo el ciclo.** El bucle sondea la Clase C solo en la espera entre uplinks, cada 200 ms. Durante el envío y las ventanas RX1/RX2 (~6,5 s de cada 8 s) no se sabe si RadioLib mantiene la escucha continua. Los datos de la Serie 1 no lo aclaran: sus downlinks quedaron fechados con la hora del uplink en curso, un fallo de fecha que el firmware ya corrigió | Si no escucha, la latencia de C mide el firmware y no la clase | **Verificar en banco** antes de la campaña (brecha F3): pings a fases conocidas del ciclo y ver si llegan dentro del ciclo o al acabarlo. Reportar la fracción de `rxc` frente a `rx1`/`rx2` en las corridas C |
+| R-9 | **Otra placa física** | La campaña 1 y la 2 usan unidades distintas del mismo modelo (I-02) | Una sola unidad en toda la campaña 2. Antes de empezar, repetir una medida de banco de la campaña 1 en el mismo punto, con la misma colocación, y comparar RSSI y PDR. La diferencia se reporta, no se corrige |
+| R-10 | **Batería** | Dos corridas seguidas no empiezan ambas al 100 % | Carga completa al inicio de cada jornada. Tensión anotada al inicio de cada corrida. Se aplica el §9.3 (truncar si la tensión cae por debajo de la regulación). Como el orden A/C se alterna, el efecto no cae sobre una sola clase |
+| R-11 | **Configuración global del servidor** | Cualquier cambio rompe trabajo ajeno (I-01) | No se toca. Si el planificador de ChirpStack añade un retardo fijo a la Clase C, es parte de *L*: se lee su valor sin modificarlo y se documenta |
+
+## A2.9 Procedimiento
+
+### Antes de la campaña (banco, con la T-Beam nueva)
+
+1. Las pruebas de placa del plan de D-69, punto 3. En particular, el re-join por BLE.
+2. **Requisito R-1:** 10 cambios de clase seguidos por BLE, sin `Invalid MIC`.
+3. **Verificación R-8:** ¿la sonda recibe en Clase C durante el ciclo de uplink?
+4. **Relojes:** con las brechas F1 y M4 cerradas, una corrida corta de banco en
+   Clase C. Comprobar que *L* sale positiva y estable, y que el presupuesto de
+   100 ms se cumple.
+5. **Comparabilidad R-9:** una medida en un punto de banco de la campaña 1.
+6. Firmware y APK de la campaña congelados. Versión anotada.
+
+### Por jornada
+
+1. Gateway recibiendo paquetes (R-3). Desfase NTP del servidor anotado (M4).
+2. Batería de la sonda al 100 %. microSD vacía o con nombres únicos.
+3. **Perfil de la primera corrida puesto antes de encender la sonda** (A2.6).
+4. Montar la sonda en el punto fijo del escenario, según el §3.1 del manual.
+5. Encender. Esperar enlace y **fix GPS**.
+
+### Por corrida
+
+1. Arrancar desde la app. Si sale 409, dejar que la app haga el re-join (D-62).
+2. Anotar la hora UTC de inicio y el nombre que muestra la app (R-5).
+3. Comprobar en la app que llegan uplinks y, a los pocos minutos, que la sonda
+   muestra `DL ping #n`.
+4. Dejar correr hasta 300 uplinks. No tocar la sonda.
+5. Anotar la hora UTC de fin, el RSSI típico y las incidencias.
+6. Cambiar de clase para la segunda corrida: se arranca la otra clase desde la app,
+   que hace el re-join. **No mover la sonda.**
+
+### Al volver
+
+1. Copiar todos los CSV de la microSD, también los `_dl.csv` y los intentos
+   abortados.
+2. Descargar de la app el CSV de uplinks y el `_dl.csv` de cada sesión.
+3. Transcribir la hoja de campo.
+4. Cruzar y validar la clase (A2.6) antes de mirar ninguna latencia.
+
+## A2.10 Ensayo de autonomía en banco (Adenda 1)
+
+Se hace cuando llegue la T-Beam (D-69). Instrumento: el **medidor de corriente USB**
+en línea.
+
+- **Montaje.** Sonda alimentada **solo por USB, sin batería**: si la batería está
+  puesta, el medidor suma la corriente de carga. Hay que comprobar primero que la
+  placa nueva arranca y transmite sin batería. Si no lo hace, se mide con la batería
+  cargada al 100 % y se declara que la lectura puede incluir corriente de carga.
+- **Configuración.** La misma corrida en A y en C, en el mismo punto de banco, con
+  OLED encendido y pings activos, como en campo. Las sesiones de banco se anotan como
+  banco y **quedan fuera** del análisis de cobertura (lección de A-09: las corridas
+  «CERRO16» de banco se confundieron con el cerro).
+- **Diseño.** 3 bloques pareados de 30 min por clase, alternando el orden (A,C · C,A ·
+  A,C). Total: 3 h.
+- **Medida.** Ī = carga acumulada (mAh) del medidor ÷ tiempo del bloque. Así los
+  pulsos de transmisión quedan promediados. Se anotan el modelo del medidor, su
+  resolución y su frecuencia de muestreo.
+- **Contraste.** H3 tal como está: ΔĪ ≥ 3 mA en los tres pares, *t* pareado,
+  α = 0,05.
+- **Qué se reporta.** ΔĪ y ΔP = 5 V × ΔĪ, en la entrada USB. La autonomía con batería
+  sale de ahí solo con supuestos (tensión de batería, eficiencia del regulador,
+  capacidad útil) que se declaran uno por uno.
+
+## A2.11 Plan de análisis
+
+1. Cruce de envíos y recepciones por (corrida, secuencia), con la comprobación de
+   tiempo de A2.4.2.
+2. Validación de clase de A2.6. Las corridas que no pasan se listan y se excluyen
+   antes de calcular nada.
+3. Por escenario y clase: mediana de *L*, RIC, IC 95 % de la mediana; fracción
+   entregada con IC de Wilson.
+4. H4 y H4-R con los pings de las tres jornadas. Por jornada: medianas de A y C, y la
+   prueba exacta de permutación de A2.5.
+5. H2 por jornada y por escenario; H5 por jornada y agregado.
+6. PDR por canal (A-12) y por gateway (A-13).
+7. Figuras: distribución de *L* por clase (violín o ECDF), *L* frente a la fase del
+   ping en el ciclo de uplink, y medianas por jornada.
+
+## A2.12 Brechas de instrumentación — tareas propuestas, sin implementar
+
+Lo que falta para medir lo que pide esta adenda. Son **propuestas**: ninguna se
+ejecuta sin aprobación expresa del autor para esa tarea concreta.
+
+**Firmware** (`firmware/main/`)
+
+| # | Tarea | Por qué |
+|---|---|---|
+| F1 | Marcar *t*_rx con el **PPS del GPS** (pin 6) y el temporizador del ESP32. Escribir en el `_dl.csv` la hora con milisegundos, la fuente (`pps` / `rmc` / ninguna) y la edad del último PPS. Lo mismo para la hora de cada uplink | Hoy la hora sale de la RMC: segundo entero y hasta ~1 s de atraso (`gps_l76k.c`, `atender_downlink`) |
+| F2 | Bajar el paso de sondeo de la Clase C de 200 ms a ≤ 50 ms, o fechar el paquete con la interrupción de la radio. Registrar el paso usado | Acota la demora de detección |
+| F3 | Verificar en banco si la sonda escucha en Clase C durante el envío y las ventanas RX1/RX2. Si no, corregirlo o documentarlo. Añadir al `_dl.csv` si el downlink llegó dentro del ciclo de uplink o en la espera | R-8 |
+| F4 | Registrar en la microSD cada intento de join: hora, resultado, código y `rev`. Hoy solo va al log serie | R-1 y R-4 sin depender de un portátil conectado |
+| F5 | Fijar el `run_id` desde la app por BLE (A-10, ya decidido en D-69) | R-5 |
+
+**Microservicio** (`microservicio/picaro_campo/`)
+
+| # | Tarea | Por qué |
+|---|---|---|
+| M1 | Guardar la hora justo antes y justo después del `POST` de encolado, con ms, y el identificador del elemento de cola que devuelve ChirpStack | Hoy solo se guarda la hora de después (`enqueue_ping`); sin la de antes no se conoce la duración de la llamada |
+| M2 | Suscribirse al evento `txack` de ChirpStack y guardarlo por ping: hora, gateway y resultado | Descomposición de *L* (A2.4.4). Hoy solo se escucha `event/up`; el `txack` se sacó a mano de los registros del servidor |
+| M3 | Cadencia aleatoria del ping (p. ej., uniforme entre 50 y 70 s), con el intervalo usado guardado en cada envío | R-7 |
+| M4 | Medir y guardar el desfase NTP del servidor al abrir y al cerrar cada sesión | A2.4.3 |
+| M5 | Guardar en una columna propia la clase efectiva de cada uplink (`deviceClassEnabled`, hoy solo en `raw_json`) y el resultado del gate de D-60 en la tabla de sesiones | A2.6 sin tener que reprocesar el JSON crudo |
+
+**App** (`app/`)
+
+| # | Tarea | Por qué |
+|---|---|---|
+| P1 | Comprobar que la app descarga el `_dl.csv` junto al CSV de la sesión (el contrato v1.3, §15.3, dice que «debería»). Si no, añadirlo | Lado «enviado» del cruce |
+| P2 | Registrar en la sesión cada re-join (hora, resultado, intentos) y mostrar en el panel la clase verificada | R-1 y A2.6 |
+
+**Análisis** (`analisis/`)
+
+| # | Tarea | Por qué |
+|---|---|---|
+| N1 | Script que una el `_dl.csv` del servidor con el de la microSD por (corrida, secuencia) y produzca `downlinks.csv` con clase, *t*_enc, *t*_rx, ventana, *L* y `txack` | `graficas.py` espera `downlinks.csv`, pero ningún script lo genera |
+| N2 | Tomar la clase de los metadatos de la sesión, no del final del nombre | `graficas.py` deduce la clase del último trozo del `run_id`: con un intento `-2` lee «2» y descarta la corrida |
+| N3 | Validación automática de clase por corrida (A2.6) en el cruce | Hoy se hizo a mano en el reporte |
+| N4 | PDR por canal y por gateway | R-2 y R-3 |
+| N5 | Estadística de A2.11: Mann-Whitney, Hodges-Lehmann, IC de la mediana, permutación por jornada, sensibilidad con los no entregados | Que el análisis sea reproducible |
+| N6 | Plantilla y script del ensayo de autonomía (A2.10) | H3 |
+
+**Prioridad para medir H4 con el umbral de 1 s:** F1, F2, F3, M1, M3, M4 y N1. Sin
+ellas solo se puede evaluar H4-R.
+
+## A2.13 Supuestos de esta adenda, pendientes de validar por el autor
+
+1. **Tres jornadas por escenario** (12 corridas), con la justificación de A2.5.
+2. **H4-R** como hipótesis secundaria nueva. H4 no cambia.
+3. Umbral de 1 s evaluable solo con un presupuesto de incertidumbre **≤ 100 ms**, y
+   desfase NTP **≤ 50 ms**.
+4. **Requisito R-1:** 10 cambios de clase seguidos por BLE sin `Invalid MIC` antes de
+   salir a campo.
+5. Cadencia del ping **uniforme entre 50 y 70 s**, o 61 s como respaldo.
+6. Una jornada que pierde una de sus dos corridas se **repite completa**.
+7. Ensayo de autonomía **sin batería**, 3 bloques pareados de 30 min por clase.
+8. Medida de comparabilidad entre placas (R-9) en un punto de banco de la campaña 1.
