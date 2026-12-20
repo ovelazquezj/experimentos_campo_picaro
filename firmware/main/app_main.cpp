@@ -500,6 +500,19 @@ static void estado_emparejado(void)
 
 #define PARPADEO_MS  500
 
+/* Nombre de la corrida que fijo la app (op 0x04, A-10 / D-70): el run_label
+ * que abrio el servidor. Se anota en CADA orden de arrancar -- vacio si vino
+ * del boton o de un op 0x01 -- para que un arranque por boton nunca herede el
+ * nombre de una corrida anterior de la app. Lo consume el bucle principal al
+ * asignar el run_id. */
+static char s_nombre_app[sizeof(((cmd_t *)0)->nombre)] = "";
+
+static void anotar_nombre_app(const cmd_t *c)
+{
+    memcpy(s_nombre_app, c->nombre, sizeof s_nombre_app);
+    s_nombre_app[sizeof s_nombre_app - 1] = '\0';
+}
+
 /* Bloquea hasta que llega una orden de arrancar, venga del boton (doble
  * pulsacion) o del BLE (seleccionar). Nada se aplica mientras tanto: navegar el
  * menu no transmite ni reconfigura nada.
@@ -529,6 +542,7 @@ static void menu_elegir(void)
         if (comando_tomar(CTX_MENU, &c)) {
 
             if (c.tipo == CMD_ARRANCAR) {
+                anotar_nombre_app(&c);       /* "" si vino del boton (D-70) */
                 /* El BLE dice CUAL corrida arrancar; el boton solo sabe decir
                  * "esta", la que el cursor ya tiene encima. De ahi trae_modo. */
                 if (c.trae_modo) {
@@ -788,6 +802,7 @@ static fin_salida_t esperar_en_fin(const char *run_id)
                      * CMD_ARRANCAR desde FIN, asi que el boton no puede llegar
                      * aqui ni por accidente. */
                     if (c.trae_modo) seleccion_fijar(c.modo);
+                    anotar_nombre_app(&c);   /* D-70 */
                     return FIN_ARRANCAR_YA;
                 }
             }
@@ -1007,11 +1022,29 @@ extern "C" void app_main(void)
         lorawan_aplicar_corrida();   /* ADR off + DR y clase del escenario */
         descartar_downlink_pendiente();
 
+        /* run_id (A-10 / D-70). Si la app mando el run_label del servidor, ese
+         * es el nombre: asi el CSV de la microSD y la sesion del servidor se
+         * llaman igual. Sin el (boton, u op 0x01 de una app anterior), la
+         * sonda numera los intentos por su cuenta sondeando la microSD (D-39).
+         * Si el nombre de la app ya existe en la tarjeta, tambien se cae a la
+         * numeracion propia: nunca se mezclan dos corridas en un fichero. */
         escenario_run_id_base(base, sizeof base);
-        runlog_asignar_run_id(base, run_id, sizeof run_id);
+        const bool con_nombre = (s_nombre_app[0] != '\0');
+        if (con_nombre)
+            runlog_run_id_fijado(s_nombre_app, base, run_id, sizeof run_id);
+        else
+            runlog_asignar_run_id(base, run_id, sizeof run_id);
 
         const escenario_cfg_t *cfg = escenario_cfg();
         ESP_LOGW(TAG, "=== ARRANCA %s ===", run_id);
+        if (!con_nombre)
+            ESP_LOGI(TAG, "  run_id por numeracion propia (sin nombre de la app)");
+        else if (strcmp(run_id, s_nombre_app) == 0)
+            ESP_LOGI(TAG, "  run_id fijado por la app (= sesion del servidor)");
+        else
+            ESP_LOGW(TAG, "  la app pidio '%s' pero se usa '%s' (ver aviso de runlog)",
+                     s_nombre_app, run_id);
+        s_nombre_app[0] = '\0';      /* consumido: no se hereda */
         ESP_LOGI(TAG, "  %s · %s", cfg->id, cfg->descripcion);
         ESP_LOGI(TAG, "  DR%u/SF%u · %.1f s · %u uplinks · fPort %u · Clase %c",
                  (unsigned)cfg->dr, (unsigned)cfg->sf, cfg->intervalo_ms / 1000.0f,

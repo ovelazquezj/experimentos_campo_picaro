@@ -115,7 +115,8 @@ Es la coreografía de las dos mitades. El orden importa.
       aparte y NO bloquea: puedes arrancar aunque aún esté uniéndose (§3.3)
    1. En la app: elige la corrida en el Panel y pulsa ARRANCAR
         ├─ el servidor pone el device profile (terreno-a / terreno-c) y abre la sesión
-        └─ la sonda recibe la orden por BLE y empieza a transmitir esa misma corrida
+        └─ la sonda recibe la orden por BLE y empieza a transmitir esa misma corrida,
+           con el nombre de la sesión (run_label) como nombre de su CSV (D-70)
    2. Comprueba el ACK: en «Sonda (BLE)» debe verse CORRIENDO con la corrida elegida
    3. Vigila: TX n/300, RSSI/SNR, GPS, batería, último downlink
    4. Al llegar a 300 → FINALIZADO (la sonda deja de transmitir; la sesión se cierra)
@@ -144,6 +145,15 @@ perfil correcto; no hace falta tocar `perfil.py` ni la sonda.
 > uniendo...`. No hace falta ninguna acción manual. El respaldo, si la sonda avisa de
 > que su firmware no soporta re-join, o si se opera con el botón: apagar y encender la
 > sonda antes de arrancar la corrida de la otra clase (manual de campo, §7.4).
+
+> **El nombre de la corrida lo pone el servidor y la app se lo pasa a la sonda (app
+> ≥ 2.4.0, D-70).** Tras abrir la sesión, la orden de arrancar que va por Bluetooth lleva
+> también su `run_label` (p. ej. `20260829-URBANO-A-2`), y la sonda lo usa como nombre del
+> CSV de la microSD. Así las dos mitades de la corrida se llaman igual. Antes cada una
+> numeraba los intentos por su cuenta y podían divergir (A-10). Si la sonda tiene un
+> firmware anterior, la app arranca igual sin el nombre y avisa: «la sonda no recibió el
+> nombre…». La corrida vale; anota la hora de inicio y de fin, y `cruzar.py` empareja
+> los CSV por tiempo.
 
 **Sin Bluetooth**, la secuencia de la v1 sigue siendo válida y es el respaldo: Arrancar
 en la app, y luego elegir la misma corrida en la sonda y doble-pulsar. Es lo que se hace
@@ -577,15 +587,19 @@ No es una campaña cerrada: es la herramienta con la que se hacen las pruebas.
 
 ### ⑦ Ayuda (botón `?`)
 
-Los pasos de sincronización sonda↔app, resumidos de este documento y del manual:
-1) el perfil lo pone Arrancar; 2) en la sonda, elige la misma corrida y doble-pulsa;
-3) Arranca en la app; 4) comprueba que no hay aviso de desajuste. Es la chuleta para el
-cerro, cuando no apetece leer más.
+La chuleta para el cerro, cuando no apetece leer más. Desde la app 2.4.0 describe el
+flujo v2 (§3), en seis pasos:
 
-> ⚠️ **Pendiente:** esta pantalla **sigue describiendo el flujo de la v1**, en el que
-> había que elegir la corrida también en la sonda. Sigue siendo correcta como respaldo
-> —es literalmente lo que se hace sin Bluetooth—, pero no es ya el camino normal. Hasta
-> que se actualice, el orden bueno es el de §3 de este documento.
+1. emparejar (solo la primera vez);
+2. conectar: el indicador en verde abre el selector;
+3. elegir la corrida **en la app** y Arrancar: perfil, sesión, la misma corrida en la
+   sonda y su nombre, con una sola acción; el re-join al cambiar de clase y la espera
+   de enlace ocurren solos;
+4. vigilar los avisos, incluido el de «la sonda no recibió el nombre»;
+5. terminar: FINALIZADO, «Marcar finalizada» y Abortar, que funciona siempre;
+6. el botón de la sonda como respaldo: sin app, la sonda numera su CSV por su cuenta.
+
+Cierra con la regla de oro: no mezclar los dos caminos en la misma corrida.
 
 ---
 

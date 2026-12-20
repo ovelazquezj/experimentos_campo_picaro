@@ -27,6 +27,7 @@
 
 #include "ble_control.h"
 #include "escenarios.h"   /* CORRIDAS_COUNT: rango valido del modo */
+#include "runlog.h"       /* runlog_nombre_valido: la regla del nombre (D-70) */
 
 #include <string.h>
 
@@ -60,6 +61,12 @@ static const char *TAG = "ble_control";
 #define BLE_VER_PROTOCOLO 0x01             /* byte 0 de Estado (§4.3)          */
 #define EST_LEN           6                /* tamano de Estado, exacto         */
 #define CMD_LEN           2                /* tamano de Comando, exacto (§4.2) */
+/* op 0x04 (Addendum C, D-70): 2 B + el nombre de la corrida, 1..31 B. Es la
+ * UNICA escritura de longitud variable del contrato; las demas siguen siendo de
+ * 2 B exactos. Con el MTU por defecto (23) caben 20 B por escritura: lo que pasa
+ * de ahi llega como escritura larga (Prepare/Execute Write), que NimBLE
+ * reensambla en una cadena de mbufs antes de llamar al callback. */
+#define CMD_LEN_MAX       (CMD_LEN + BLE_NOMBRE_CORRIDA_MAX)
 #define FALLO_US          (3 * 1000 * 1000)/* lo que dura la fase C (§7.4)     */
 
 /* ult_cmd, byte 4 de Estado (§8.2). 0x01 SIN_AUTH queda RESERVADO y sin uso:
@@ -120,7 +127,7 @@ static uint8_t s_estado[EST_LEN] = {
     BLE_VER_PROTOCOLO, 0x00, BLE_ESTADO_SIN_ENLACE, 0x00, ULT_NINGUNO, 0x00
 };
 
-static ble_cmd_t s_cmd = { .tipo = BLE_CMD_NINGUNO, .modo = 0 };
+static ble_cmd_t s_cmd = { .tipo = BLE_CMD_NINGUNO, .modo = 0, .nombre = "" };
 
 static bool           s_emparejable = false;   /* la ventana de §6.6          */
 static ble_emp_fase_t s_fase        = BLE_EMP_ESPERANDO;
@@ -247,33 +254,50 @@ static bool comando_aplicable(ble_cmd_tipo_t tipo, uint8_t estado)
 static uint8_t evaluar_escritura(struct os_mbuf *om)
 {
     /* OS_MBUF_PKTLEN y no om_len: om_len es la longitud del PRIMER fragmento,
-     * no la del paquete. Con 2 bytes nunca hay fragmentacion, asi que el bug no
-     * se manifestaria en pruebas -- por eso se escribe bien desde el principio
-     * (§4.4). */
-    if (OS_MBUF_PKTLEN(om) != CMD_LEN)
+     * no la del paquete (§4.4). Con op 0x04 eso deja de ser teorico: una
+     * escritura larga llega en varios fragmentos. */
+    const uint16_t len = OS_MBUF_PKTLEN(om);
+    if (len < CMD_LEN || len > CMD_LEN_MAX)
         return ULT_LONGITUD;
 
-    uint8_t b[CMD_LEN];
+    uint8_t b[CMD_LEN_MAX];
     if (ble_hs_mbuf_to_flat(om, b, sizeof b, NULL) != 0)
         return ULT_LONGITUD;
 
     /* La longitud se comprueba ANTES de mirar el opcode: asi b[0] y b[1]
-     * existen siempre y no hay forma de leer fuera del buffer. */
+     * existen siempre y no hay forma de leer fuera del buffer. Despues, cada
+     * opcode exige SU longitud: los de 2 B siguen siendo exactos, como antes. */
     const uint8_t op = b[0];
     ble_cmd_tipo_t tipo;
     uint8_t        modo;
+    char           nombre[BLE_NOMBRE_CORRIDA_MAX + 1] = {0};
 
-    if (op == 0x01) {
+    if (op == 0x01 || op == 0x04) {
+        if (op == 0x01 && len != CMD_LEN) return ULT_LONGITUD;
+        if (op == 0x04 && len <= CMD_LEN) return ULT_LONGITUD;  /* sin nombre */
         if (b[1] >= CORRIDAS_COUNT) return ULT_PARAMETRO;   /* 0..6 (D-64) */
 #ifdef PICARO_CORRIDA_FIJA
         /* Sonda de una sola corrida (T3, D-65): cualquier otro modo es un
          * parametro invalido (ATT 0x83), no una orden que se cumpla a medias. */
         if (b[1] != PICARO_CORRIDA_FIJA) return ULT_PARAMETRO;
 #endif
+        if (op == 0x04) {
+            /* seleccionar con nombre (Addendum C / D-70): el run_label que abrio
+             * el servidor, que la sonda usara como run_id. Viene del aire y
+             * acabara siendo un nombre de fichero: solo A-Z, 0-9 y '-'. Un
+             * nombre malo es un parametro invalido, y NO se arranca nada: mejor
+             * un rechazo visible que una corrida con un nombre que no casa. */
+            const size_t n = (size_t)(len - CMD_LEN);
+            if (!runlog_nombre_valido((const char *)&b[CMD_LEN], n))
+                return ULT_PARAMETRO;
+            memcpy(nombre, &b[CMD_LEN], n);
+            nombre[n] = '\0';
+        }
         tipo = BLE_CMD_SELECCIONAR;
         modo = b[1];
     } else if (op == 0x02) {
         /* El byte 1 de abortar debe estar presente pero se ignora (§4.2). */
+        if (len != CMD_LEN) return ULT_LONGITUD;
         tipo = BLE_CMD_ABORTAR;
         modo = 0;
     } else if (op == 0x03) {
@@ -282,6 +306,7 @@ static uint8_t evaluar_escritura(struct os_mbuf *om)
          * ignora, igual que en abortar. En un firmware anterior a este opcode
          * la misma trama devuelve ATT 0x83 (parametro), que es como la app
          * detecta que aqui solo queda el remedio de apagar y encender. */
+        if (len != CMD_LEN) return ULT_LONGITUD;
         tipo = BLE_CMD_REJOIN;
         modo = 0;
     } else {
@@ -302,12 +327,16 @@ static uint8_t evaluar_escritura(struct os_mbuf *om)
     /* Cola de UNO: el nuevo PISA al que no se haya consumido (§9.4). Los
      * comandos BLE son ordenes de estado deseado, no gestos: si llegan
      * seleccionar(3) y seleccionar(5), lo que se quiere es correr el 5, no
-     * arrancar dos corridas. */
+     * arrancar dos corridas. El nombre viaja con su orden: un seleccionar sin
+     * nombre que pise a uno con nombre deja el nombre vacio. */
     portENTER_CRITICAL(&s_mux);
     s_cmd.tipo = tipo;
     s_cmd.modo = modo;
+    memcpy(s_cmd.nombre, nombre, sizeof s_cmd.nombre);
     portEXIT_CRITICAL(&s_mux);
 
+    if (nombre[0])
+        ESP_LOGI(TAG, "seleccionar modo %u con nombre '%s'", (unsigned)modo, nombre);
     return ULT_OK;
 }
 

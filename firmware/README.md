@@ -135,7 +135,7 @@ salir del laboratorio.
 | `main/lorawan.h/.cpp` | RadioLib: join, clase A/C, DR fijo, ADR off, downlinks |
 | `main/payload_terreno.h/.c` | Empaquetado little-endian de 11/14 bytes y cálculo de airtime |
 | `main/telemetry.*` + `gps_l76k.*` + `bme280.*` + `pmu_axp2101.*` | GPS L76K + BME280 + batería del PMU |
-| `main/runlog.h/.c` | CSV por corrida en la microSD, una fila por uplink. Asigna el `run_id` con número de intento (`runlog_asignar_run_id()`) |
+| `main/runlog.h/.c` | CSV por corrida en la microSD, una fila por uplink. Asigna el `run_id`: el nombre que manda la app (`runlog_run_id_fijado()`, D-70) o, sin él, con número de intento (`runlog_asignar_run_id()`) |
 | `main/sdcard.*` | Montaje de la tarjeta. Viene del ej.09 y **no se modifica** |
 | `main/oled_sh1106.*` | Pantalla de estado: menú, corrida y **la de emparejado (v2)** |
 | `main/ble_control.h/.c` | **v2:** servidor GATT NimBLE. Ver abajo |
@@ -328,6 +328,14 @@ pierde ni se mezcla: al reanudar el mismo escenario y clase el mismo día,
 vez de reutilizar el fichero anterior. Se sonda la tarjeta en lugar de llevar un
 contador en NVS porque el estado real es el de los ficheros, y así no hay forma
 de que un contador se desincronice de lo que hay escrito.
+
+**Si la corrida se arranca desde la app (D-70)**, el nombre lo fija el servidor: la
+app manda por BLE el `run_label` de la sesión con la orden de arrancar (op `0x04`,
+Addendum C del contrato BLE) y la sonda lo usa tal cual como `run_id`. El nombre se
+valida al recibirlo (1..31 caracteres, solo `A`–`Z`, `0`–`9` y `-`); uno inválido se
+rechaza con ATT `0x83` y no arranca nada. Si ya existe `<nombre>.csv` en la tarjeta,
+no se reutiliza: se cae a la numeración propia y queda un aviso en el log. Con el
+botón, o con una app anterior, la numeración es la de siempre.
 
 El procedimiento completo de campo, con los dibujos de cada pantalla, está en
 [`../docs/MANUAL-DE-CAMPO.md`](../docs/MANUAL-DE-CAMPO.md).

@@ -44,7 +44,9 @@ de campo y emparejamiento: `docs/MANUAL-DE-CAMPO.md`.
    el estado de la sonda, y acompañar el emparejamiento. **No hay campo para
    teclear ningún código**: el passkey lo muestra la sonda y se teclea en el
    diálogo del sistema de Android.
-7. **⑥ Acerca de** y **⑦ Ayuda** (menú ≡ y botón ?).
+7. **⑥ Acerca de** y **⑦ Ayuda** (menú ≡ y botón ?). La Ayuda describe, desde la
+   2.4.0, el flujo v2: la corrida se elige en la app y se propaga a la sonda, y el
+   botón es el respaldo.
 
 En la AppBar hay dos indicadores: el de **Bluetooth** (verde = enlace listo,
 ámbar = conectado pero aún no seguro, gris = sin sonda) y el del **WebSocket**.
@@ -312,6 +314,13 @@ assets/
 - **Al reconectar no se reenvía ningún comando pendiente.** Nunca. Se re-lee el
   estado y se muestra lo que la sonda diga: mientras el enlace estaba caído, la
   corrida siguió.
+- **El nombre de la corrida viaja con la orden de arrancar (2.4.0, D-70).** Tras
+  `POST /session/start`, `seleccionar` manda el op `0x04` con el `run_label` de la
+  sesión, y la sonda lo usa como nombre de su CSV. Es la única escritura que puede
+  pasar de 20 B, así que va con `allowLongWrite`. Si el firmware no conoce el op
+  `0x04` (ATT 130, 131 o 13), la app repite con el op `0x01` sin nombre y lo avisa
+  al operador. La lógica está en `bleEscribirSeleccion()` y se prueba sin Bluetooth
+  en `test/seleccion_nombre_test.dart`.
 
 ## Publicar una versión
 

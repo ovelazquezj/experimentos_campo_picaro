@@ -32,6 +32,9 @@
 //
 //    // ordenes
 //    await cliente.seleccionar(modo)  -> escribe [0x01, modo] y espera el ACK
+//    await cliente.seleccionar(modo, nombre: runLabel)
+//                                     -> escribe [0x04, modo, nombre…] (D-70);
+//                                        si la sonda no lo conoce, [0x01, modo]
 //    await cliente.abortar()          -> escribe [0x02, 0x00]
 //    await cliente.rejoin()           -> escribe [0x03, 0x00] (gate de clase)
 //
@@ -95,6 +98,73 @@ const String bleNombre = 'PICARO-CAMPO';
 const int _opSeleccionar = 0x01;
 const int _opAbortar = 0x02;
 const int _opRejoin = 0x03;
+
+/// `seleccionar con nombre` (Addendum C, D-70): `[0x04, modo, nombre…]`. Igual
+/// que `seleccionar`, y ademas la sonda usa `nombre` —el `run_label` que abrio
+/// el servidor— como `run_id` del CSV de la microSD (A-10).
+const int _opSeleccionarConNombre = 0x04;
+
+/// Longitud maxima del nombre de corrida (Addendum C). La misma que
+/// `RUNLOG_NOMBRE_MAX` del firmware.
+const int bleNombreCorridaMax = 31;
+
+/// A-Z, 0-9 y '-'; el primero y el ultimo, letra o digito; 1..31 caracteres.
+/// Es la regla de `runlog_nombre_valido()` del firmware, que la vuelve a
+/// comprobar: aqui solo se evita mandar algo que la sonda va a rechazar.
+final RegExp _reNombreCorrida = RegExp(r'^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$');
+
+/// true si [nombre] se puede mandar como nombre de corrida (Addendum C).
+bool bleNombreCorridaValido(String nombre) =>
+    nombre.length <= bleNombreCorridaMax && _reNombreCorrida.hasMatch(nombre);
+
+/// Trama de Comando para arrancar `modo`. Con [nombre] valido es el op 0x04
+/// (`[0x04, modo, ascii(nombre)…]`); sin el, el op 0x01 de siempre (2 B).
+List<int> bleTramaSeleccionar(int modo, {String? nombre}) {
+  if (nombre == null || !bleNombreCorridaValido(nombre)) {
+    return [_opSeleccionar, modo];
+  }
+  return [_opSeleccionarConNombre, modo, ...nombre.codeUnits];
+}
+
+/// Escribe la orden de arrancar `modo`, con el nombre de la corrida si se da
+/// (A-10, D-70), y degrada sola a `seleccionar` sin nombre si la sonda no
+/// conoce el op 0x04.
+///
+/// Separada del cliente para probarla sin Bluetooth: [escribir] es la
+/// escritura en Comando (`larga` = puede pasar de 20 B).
+///
+/// Cuando se degrada:
+/// - **ATT 130** (longitud): un firmware anterior a D-70 exige 2 B exactos;
+/// - **ATT 131** (parametro): un firmware que no conoce el opcode;
+/// - **ATT 13** (*Invalid Attribute Value Length*): la pila rechazo la
+///   escritura larga.
+///
+/// En los tres casos la sonda **no acepto nada**, asi que repetir con el op
+/// 0x01 no es reenviar una orden: es la primera que acepta. Cualquier otro
+/// rechazo (estado, bond, transporte) se devuelve tal cual: repetir no
+/// cambiaria nada.
+///
+/// La respuesta lleva [BleRespuesta.nombreFijado] = true solo si la sonda
+/// acepto el nombre.
+Future<BleRespuesta> bleEscribirSeleccion(
+  Future<BleRespuesta> Function(List<int> bytes, {bool larga}) escribir,
+  int modo, {
+  String? nombre,
+}) async {
+  if (nombre != null && bleNombreCorridaValido(nombre)) {
+    final r = await escribir(bleTramaSeleccionar(modo, nombre: nombre),
+        larga: true);
+    if (r.aceptado) return r.conNombreFijado(true);
+    final sinSoporte = r.resultado == BleCmdResultado.rechazoLongitud ||
+        r.resultado == BleCmdResultado.rechazoParametro ||
+        r.codigoAtt == bleAttLongitudInvalida;
+    if (!sinSoporte) return r;
+  }
+  return escribir(bleTramaSeleccionar(modo));
+}
+
+/// *Invalid Attribute Value Length* (0x0D), error ATT estandar.
+const int bleAttLongitudInvalida = 13;
 
 /// Errores ATT de aplicacion (§8.3): `0x80 + ult_cmd`. Android los entrega como
 /// enteros crudos: 130, 131 y 132. No existe constante con nombre para ellos.
@@ -344,7 +414,19 @@ class BleRespuesta {
   /// Estado de la sonda conocido justo despues de la operacion.
   final BleSondaEstado? estado;
 
-  const BleRespuesta(this.resultado, this.mensaje, {this.codigoAtt, this.estado});
+  /// Solo en `seleccionar` con nombre (Addendum C, D-70): true si la sonda
+  /// acepto el nombre de la corrida y lo usara como `run_id`. false si la orden
+  /// salio sin nombre (firmware anterior, o nombre no valido): entonces la sonda
+  /// numera los intentos por su cuenta y el CSV de la microSD puede llamarse
+  /// distinto de la sesion del servidor (A-10).
+  final bool nombreFijado;
+
+  const BleRespuesta(this.resultado, this.mensaje,
+      {this.codigoAtt, this.estado, this.nombreFijado = false});
+
+  /// La misma respuesta con otro [nombreFijado].
+  BleRespuesta conNombreFijado(bool v) => BleRespuesta(resultado, mensaje,
+      codigoAtt: codigoAtt, estado: estado, nombreFijado: v);
 
   /// true si el comando se aceptó (confirmado o no). El unico caso que obliga
   /// a deshacer el paso 1 de §10.5 es `!aceptado`.
@@ -844,8 +926,14 @@ class BleClient extends ChangeNotifier {
   /// llega, re-lee Estado y devuelve [BleCmdResultado.sinConfirmacion] con lo
   /// que hay realmente en la sonda — que **no** es motivo para deshacer la
   /// sesion del servidor.
+  ///
+  /// Con [nombre] (el `run_label` de la sesion recien abierta) manda el op 0x04
+  /// y la sonda usa ese nombre como `run_id` (A-10, D-70). Si el firmware no
+  /// conoce el op 0x04, repite sin nombre ([bleEscribirSeleccion]) y la
+  /// respuesta lo dice con `nombreFijado = false`.
   Future<BleRespuesta> seleccionar(
     int modo, {
+    String? nombre,
     bool esperarConfirmacion = true,
     Duration timeoutConfirmacion = _tConfirmacion,
   }) async {
@@ -855,7 +943,11 @@ class BleClient extends ChangeNotifier {
           'Modo fuera de rango (0..$bleModoMax).');
     }
 
-    final r = await _escribir([_opSeleccionar, modo]);
+    final r = await bleEscribirSeleccion(
+        (bytes, {bool larga = false}) => _escribir(bytes, larga: larga),
+        modo,
+        nombre: nombre);
+    final conNombre = r.nombreFijado;
     if (r.resultado == BleCmdResultado.rechazoParametro && modo == 6) {
       // Con 0..5 el ATT 131 es un bug de la app; con 6 lo normal es un
       // firmware anterior a VUELO. Se dice asi para que el operador sepa que
@@ -888,6 +980,7 @@ class BleClient extends ChangeNotifier {
             ? 'La sonda espera enlace: arrancará en cuanto una a la red.'
             : 'Corrida en marcha.',
         estado: conf,
+        nombreFijado: conNombre,
       );
     }
 
@@ -897,6 +990,7 @@ class BleClient extends ChangeNotifier {
       'La sonda aceptó la orden pero no confirmó a tiempo. Ahora mismo está: '
       '${BleEstadoSonda.etiqueta(real?.estado)}.',
       estado: real,
+      nombreFijado: conNombre,
     );
   }
 
@@ -937,7 +1031,7 @@ class BleClient extends ChangeNotifier {
     return r;
   }
 
-  Future<BleRespuesta> _escribir(List<int> bytes) async {
+  Future<BleRespuesta> _escribir(List<int> bytes, {bool larga = false}) async {
     final c = _cmd;
     if (!listo || c == null) {
       return BleRespuesta(
@@ -947,8 +1041,11 @@ class BleClient extends ChangeNotifier {
     }
     try {
       // Write WITH response siempre: sin respuesta no se distingue «lo
-      // escribí» de «lo aceptó» (§4.1).
-      await c.write(bytes, withoutResponse: false);
+      // escribí» de «lo aceptó» (§4.1). `larga` (solo el op 0x04, Addendum C):
+      // si el MTU se quedo en 23, Android parte la escritura en Prepare/Execute
+      // Write y la sonda la recibe entera; sin el flag, flutter_blue_plus la
+      // rechazaria antes de enviarla.
+      await c.write(bytes, withoutResponse: false, allowLongWrite: larga);
       return BleRespuesta(BleCmdResultado.ok, 'Comando aceptado.',
           estado: _estado);
     } catch (e) {

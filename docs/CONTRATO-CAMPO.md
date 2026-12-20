@@ -123,6 +123,9 @@ Etiqueta legible de la sesión, con el mismo criterio que el firmware:
 del servidor. Si ya existe una sesión con el mismo día/escenario/clase, se añade
 `-2`, `-3`… (mismo criterio de «intentos distintos» que `runlog_asignar_run_id`).
 
+Desde la app 2.4.0 (D-70, §18) el `run_label` es también el nombre del CSV de la
+microSD: la app se lo pasa a la sonda al arrancar.
+
 ---
 
 ## 4. Modelo de datos (SQLite)
@@ -320,10 +323,10 @@ detalle; botón de **descargar CSV** (`GET /sessions/{id}/csv`, guardar con
 **⑤ Acerca de** — «PiCARO — App de campo», autoría **© 2026 Omar Velázquez —
 Licencia MIT**, correo **ovelazquezj@gmail.com**, versión de la app, y el icono.
 
-**⑥ Ayuda** — pasos de sincronización sonda↔app, derivados de
-`docs/MANUAL-DE-CAMPO.md`: 1) ajustar perfil (lo hace Arrancar), 2) en la sonda
-elegir la misma corrida y doble-pulsar, 3) Arrancar en la app, 4) comprobar que no
-hay aviso de desajuste.
+**⑥ Ayuda** — pasos de operación, derivados de `docs/MANUAL-DE-CAMPO.md`. Hasta la
+app 2.3 describía el flujo v1 (elegir también en la sonda); desde la 2.4.0, el flujo
+v2: la corrida se elige en la app y se propaga a la sonda, y el botón es el respaldo
+(`APP-CAMPO.md` §5 ⑦).
 
 - **Icono y splash:** `flutter_launcher_icons` y `flutter_native_splash` apuntando a
   los PNG de `branding/` (`icon_1024.png`, `adaptive_foreground_1024.png`,
@@ -364,7 +367,8 @@ entregado ya los incorpora, salvo donde se indique.
    asume que coincidan. `cruzar.py` **no** cruza por la etiqueta sino por **fPort +
    ventana temporal**, así que una divergencia del sufijo `-2/-3` no rompe el
    análisis. El `run_label` es la vista del servidor; el `run_id` de la microSD es el
-   registro de referencia.
+   registro de referencia. *(Revisado en §18, D-70: la app fija ahora el `run_id` con el
+   `run_label`, y `cruzar.py` comprueba además que nombre y ventana temporal casan.)*
 5. **fPort fuera de 11–16 durante una sesión**: se **ignora en silencio** (no es una
    corrida del experimento). fPort en 11–16 distinto del esperado: **warning**, no se
    guarda. Implementado.
@@ -625,3 +629,28 @@ sesión es de una sonda.
 11. **CSV de uplinks.** Columnas añadidas al final: `tel_lat, tel_lon,
     tel_precision_m, gw_lat, gw_lon, dist_gw_km`. Van rellenas en las sesiones de la
     T3 y vacías en las de la T-Beam. Servicio **1.4.0**; app **2.3.0**.
+
+## 18. Enmiendas v1.6 (el nombre de la corrida, A-10 / D-70)
+
+**Este contrato no cambia: ni un endpoint, ni un campo.** Se anota aquí porque cambia
+el uso de un campo que ya existía, `session.run_label`.
+
+1. **El problema (A-10).** La sonda y el servidor numeraban los intentos cada uno por
+   su cuenta. En las pruebas de banco del 2026-08-29 la microSD guardó
+   `20260829-URBANO-A`, `-A-2` y `-A-3` mientras el servidor abría `-A-2`, `-A-3` y
+   `-A-4`. El PDR no se vio afectado (§12.4: `cruzar.py` filtra por fPort y tiempo),
+   pero los nombres apuntaban a la sesión equivocada.
+2. **La app fija el `run_id` de la sonda.** Tras `POST /session/start`, la app manda por
+   BLE el `run_label` de la respuesta junto con la orden de arrancar (op `0x04` del
+   contrato BLE, Addendum C). La sonda lo usa como nombre del CSV de la microSD. Con el
+   botón, sin app, la sonda sigue numerando por su cuenta.
+3. **Lo que el `run_label` debe cumplir** para que la sonda lo acepte: 1..31 caracteres,
+   solo `A`–`Z`, `0`–`9` y `-`, sin `-` al principio ni al final. El formato actual
+   (`AAAAMMDD-ESCENARIO-CLASE[-N]`) lo cumple. **Cambiar el formato del `run_label` es
+   desde ahora un cambio del contrato BLE**: si deja de cumplir la regla, la app manda
+   la orden sin nombre y avisa.
+4. **`cruzar.py` comprueba el tiempo.** Además del nombre, mira que la ventana de la
+   microSD y la de los uplinks recibidos de la sesión se solapen. Si no, avisa y
+   propone la sesión que encaja por tiempo (`analisis/README.md`).
+5. **Compatibilidad.** El microservicio no cambia (servicio **1.4.0**). App **2.4.0**.
+

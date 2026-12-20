@@ -4,7 +4,7 @@ publish_to: "none"
 
 # La version se muestra en la pantalla "Acerca de" (ver kAppVersion en lib/config.dart,
 # que debe mantenerse en sincronia con este numero).
-version: 2.3.0+9
+version: 2.4.0+10
 
 environment:
   sdk: ">=3.2.0 <4.0.0"

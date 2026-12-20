@@ -38,15 +38,26 @@ typedef enum {
 /* --- Comandos entrantes -------------------------------------------------- */
 typedef enum {
     BLE_CMD_NINGUNO = 0,
-    BLE_CMD_SELECCIONAR,     /* fijar s_sel = modo y arrancar (== doble puls.) */
+    BLE_CMD_SELECCIONAR,     /* fijar s_sel = modo y arrancar (== doble puls.).
+                              * Lo producen op 0x01 y op 0x04; el segundo trae
+                              * ademas el nombre de la corrida (D-70)         */
     BLE_CMD_ABORTAR,         /* volver a configuracion                        */
     BLE_CMD_REJOIN,          /* rehacer el join OTAA (op 0x03, Addendum B /
                               * D-62). Solo aplicable en CONFIG y SIN_ENLACE  */
 } ble_cmd_tipo_t;
 
+/* Nombre de corrida que puede acompañar a SELECCIONAR (op 0x04, Addendum C /
+ * D-70). Mismo limite que RUNLOG_NOMBRE_MAX: es el run_id que acabara en la
+ * microSD. */
+#define BLE_NOMBRE_CORRIDA_MAX 31
+
 typedef struct {
     ble_cmd_tipo_t tipo;
     uint8_t        modo;     /* 0..6; solo valido si tipo == SELECCIONAR       */
+    /* run_label del servidor, ya validado (A-Z, 0-9, '-'), terminado en '\0'.
+     * Vacio ("") si llego por op 0x01: entonces la sonda numera por su cuenta,
+     * igual que con el boton. Solo valido si tipo == SELECCIONAR. */
+    char           nombre[BLE_NOMBRE_CORRIDA_MAX + 1];
 } ble_cmd_t;
 
 /* --- Fases del estado EMPAREJADO (para pintar el OLED, §7.4) ------------- */

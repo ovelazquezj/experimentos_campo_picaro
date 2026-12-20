@@ -180,6 +180,12 @@ typedef struct {
                             * sin pasar por el menu (contrato §5.3)          */
     bool       de_ble;     /* de donde vino. SOLO para el log: ninguna
                             * decision puede depender de este campo          */
+    char       nombre[32]; /* CMD_ARRANCAR por BLE con op 0x04 (D-70): el
+                            * run_label del servidor, que sera el run_id. ""
+                            * si no lo trae (boton, u op 0x01): entonces la
+                            * sonda numera por su cuenta, como siempre.
+                            * Tamano = BLE_NOMBRE_CORRIDA_MAX + 1, comprobado
+                            * en escenarios.c                                */
 } cmd_t;
 
 /* Consulta NO bloqueante, misma forma que boton_tomar(): devuelve true y

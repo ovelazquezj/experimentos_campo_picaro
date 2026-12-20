@@ -121,7 +121,9 @@ scripts leen la posición del laboratorio de `analisis/sitios_privados.json`
 Convención de nombres: `<FECHA>-<ESCENARIO>-<CLASE>[-<INTENTO>]`, por ejemplo
 `20260814-CERRO16-C.csv`. Si una corrida se aborta con el botón y se repite el
 mismo día, el firmware abre `20260814-CERRO16-C-2.csv` en vez de reutilizar el
-fichero: los intentos son corridas distintas y no deben mezclarse.
+fichero: los intentos son corridas distintas y no deben mezclarse. Cuando la corrida
+se arranca desde la app (≥ 2.4.0), el nombre lo fija el servidor y la app se lo pasa
+a la sonda, así que el CSV de la microSD y la sesión se llaman igual (D-70).
 
 ---
 

@@ -70,6 +70,48 @@ const char *runlog_asignar_run_id(const char *base, char *buf, size_t len)
     return buf;
 }
 
+bool runlog_nombre_valido(const char *s, size_t n)
+{
+    if (s == NULL || n == 0 || n > RUNLOG_NOMBRE_MAX) return false;
+
+    for (size_t k = 0; k < n; k++) {
+        const char c = s[k];
+        const bool alnum = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+        if (alnum) continue;
+        /* El guion solo en medio: ni "-X" ni "X-" son etiquetas del servidor, y
+         * un nombre que empieza por '-' se confunde con una opcion en cualquier
+         * herramienta de linea de comandos que lo reciba despues. */
+        if (c == '-' && k > 0 && k < n - 1) continue;
+        return false;
+    }
+    return true;
+}
+
+const char *runlog_run_id_fijado(const char *nombre, const char *base,
+                                 char *buf, size_t len)
+{
+    const size_t n = nombre ? strnlen(nombre, RUNLOG_NOMBRE_MAX + 1) : 0;
+    if (!runlog_nombre_valido(nombre, n) || n + 1 > len) {
+        /* ble_control ya lo valido al recibirlo; esto es la segunda puerta. */
+        ESP_LOGE(TAG, "nombre de corrida de la app no valido: numeracion propia");
+        return runlog_asignar_run_id(base, buf, len);
+    }
+
+    snprintf(buf, len, "%s", nombre);
+    if (!sdcard_present()) return buf;
+
+    char ruta[96];
+    struct stat st;
+    snprintf(ruta, sizeof ruta, MOUNT "/%s.csv", buf);
+    if (stat(ruta, &st) == 0) {
+        ESP_LOGW(TAG, "ya existe %s.csv en la microSD: no se mezcla, se usa la "
+                      "numeracion propia (el nombre ya no coincidira con el "
+                      "del servidor; cruzar.py lo empareja por tiempo)", nombre);
+        return runlog_asignar_run_id(base, buf, len);
+    }
+    return buf;
+}
+
 /* Abre en modo append y escribe la cabecera si el fichero acaba de nacer.
  * Se abre y cierra en cada fila a proposito: un corte de alimentacion en campo
  * no debe llevarse por delante lo ya registrado. A 7 s por uplink el coste es
