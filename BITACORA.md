@@ -1002,15 +1002,17 @@ real antes de teorizar**, sobre todo cuando la hipotesis exculpa al cambio propi
 
 **En la placa:**
 - [ ] Boton: que cicle los tres escenarios y que la seleccion sobreviva al reinicio (NVS)
-- [ ] microSD: que el CSV de corrida se escriba con el nombre largo (`<run_id>.csv`)
+- [x] microSD: que el CSV de corrida se escriba con el nombre largo (`<run_id>.csv`)
+      *→ Hecho: la microSD de las pruebas de banco del 2026-08-29 guardó `20260829-URBANO-A`, `-A-2` y `-A-3` (ver A-10).*
 - [ ] **Clase C**: `perfil.py terreno-c`, alternar clase con el boton y verificar
       que el downlink llega **al instante** en vez de esperar al siguiente uplink.
       Es la hipotesis H4 y lo unico que justifica el coste de la Clase C
 
 **Fuera de la placa:**
-- [ ] Verificar la altitud real del gateway (los 2000 m salen de una curva de
+- [x] Verificar la altitud real del gateway (los 2000 m salen de una curva de
       nivel) y contrastar el perfil de elevacion al cerro con la tabla de terreno
       maximo admisible (cierra A-03 y A-05)
+      *→ Hecho el 2026-08-29: A-03 y A-05 cerradas.*
 - [ ] Ensayo de autonomia en banco con medidor de corriente USB (Adenda 1)
 
 ### Nuevo requisito: dashboard web para el movil
@@ -1164,20 +1166,27 @@ Es autosuficiente a propósito — en el cerro no se consulta el código.
 ### Pendiente
 
 **En la placa (lo primero, antes que nada de campo):**
-- [ ] Menú: que las 6 opciones ciclen, que solo parpadee la línea de selección y que
+- [x] Menú: que las 6 opciones ciclen, que solo parpadee la línea de selección y que
       la doble pulsación arranque
-- [ ] Que navegar el menú **no** transmita
-- [ ] Aborto con pulsación larga y reanudación: comprobar que nace el fichero `-2`
-- [ ] `FINALIZADO` al llegar al objetivo (se puede forzar bajando `uplinks_objetivo`)
-- [ ] microSD: CSV de corrida con el nombre largo, incluido el sufijo de intento
+      *→ Verificado sobre hardware el 2026-07-19 («Verificación sobre hardware»).*
+- [x] Que navegar el menú **no** transmita
+      *→ Verificado sobre hardware el 2026-07-19 («Verificación sobre hardware»).*
+- [x] Aborto con pulsación larga y reanudación: comprobar que nace el fichero `-2`
+      *→ Hecho: `URBANO-A-2` en la verificación sobre hardware y en la primera corrida real, 2026-07-19.*
+- [x] `FINALIZADO` al llegar al objetivo (se puede forzar bajando `uplinks_objetivo`)
+      *→ El usuario vio `FINALIZADO` en el OLED el 2026-07-19 (nota técnica del puerto serie); no se comprobó por el servidor ni por la microSD.*
+- [x] microSD: CSV de corrida con el nombre largo, incluido el sufijo de intento
+      *→ Hecho: la microSD de las pruebas de banco del 2026-08-29 guardó `20260829-URBANO-A`, `-A-2` y `-A-3` (ver A-10).*
 - [ ] **Clase C**: `perfil.py terreno-c` y verificar que el downlink llega **al
       instante** en vez de esperar al siguiente uplink. Es H4, y lo único que
       justifica el coste de la Clase C
 
 **Fuera de la placa:**
-- [ ] **A-08**: centinela de batería (ver arriba). Toca payload, `decoder.js` y OLED
-- [ ] Verificar la altitud real del gateway y contrastar el perfil de elevación al
+- [x] **A-08**: centinela de batería (ver arriba). Toca payload, `decoder.js` y OLED
+      *→ Hecho: A-08 cerrada el 2026-07-19.*
+- [x] Verificar la altitud real del gateway y contrastar el perfil de elevación al
       cerro con la tabla de terreno máximo admisible (cierra A-03 y A-05)
+      *→ Hecho el 2026-08-29: A-03 y A-05 cerradas.*
 - [ ] Ensayo de autonomía en banco con medidor de corriente USB (Adenda 1)
 - [ ] **A-07**: dashboard web para operar la campaña desde el móvil
 
@@ -1291,17 +1300,23 @@ ficha de referencia, no una fuente de configuración.
 ### Pendiente
 
 **Antes de campo:**
-- [ ] Decidir si se desactiva `PICARO_FORCE_FRESH_JOIN=1`. Fuerza un join OTAA real en
+- [x] Decidir si se desactiva `PICARO_FORCE_FRESH_JOIN=1`. Fuerza un join OTAA real en
       cada arranque, lo que es correcto para depurar pero en el cerro significa que un
       join fallido deja la salida sin corrida
-- [ ] Probar `FINALIZADO` de verdad (se puede forzar bajando `uplinks_objetivo`)
-- [ ] Ejecutar `pinger.py` ya corregido contra el device real: nunca se ha usado
+      *→ Decidido: se mantiene en 1 (D-41, 2026-07-19).*
+- [x] Probar `FINALIZADO` de verdad (se puede forzar bajando `uplinks_objetivo`)
+      *→ El usuario vio `FINALIZADO` en el OLED el 2026-07-19 (nota técnica del puerto serie); no se comprobó por el servidor ni por la microSD.*
+- [x] Ejecutar `pinger.py` ya corregido contra el device real: nunca se ha usado
+      *→ Superado: se validó la conexión (D-41) y luego el pinger se retiró; el ping vive en el microservicio (D-61, 2026-08-29).*
 - [ ] **Clase C** con `perfil.py terreno-c`: verificar que el downlink llega al
       instante (H4)
-- [ ] **A-08**: centinela de batería `0xFF` → 100 % en el payload
-- [ ] Verificar la altitud real del gateway (cierra A-03 y A-05)
+- [x] **A-08**: centinela de batería `0xFF` → 100 % en el payload
+      *→ Hecho: A-08 cerrada el 2026-07-19.*
+- [x] Verificar la altitud real del gateway (cierra A-03 y A-05)
+      *→ Hecho el 2026-08-29: A-03 y A-05 cerradas.*
 - [ ] Ensayo de autonomía en banco (Adenda 1)
-- [ ] **A-07**: dashboard web para operar desde el móvil
+- [x] **A-07**: dashboard web para operar desde el móvil
+      *→ Hecho: app y microservicio operativos y probados en campo (A-07, 2026-07-19).*
 
 ---
 
@@ -1490,10 +1505,14 @@ con éste y los otros nueve flecos resueltos o documentados.
 
 ### Pendiente de A-07
 
-- [ ] Crear el registro DNS `A` `campo.pi-caro.org` → `<IP_DEL_SERVIDOR>` (lo hace el usuario)
-- [ ] Añadir el vhost a Caddy + la variable `DOMAIN_CAMPO` y recargar (aditivo)
-- [ ] Rellenar el `.env` (token, contraseñas, GW_LAT/LON) y desplegar el contenedor por SSH
-- [ ] `flutter create .` local + compilar el APK (Gradle 8.7 / AGP ≥8.2.1 si el JDK es 21)
+- [x] Crear el registro DNS `A` `campo.pi-caro.org` → `<IP_DEL_SERVIDOR>` (lo hace el usuario)
+      *→ Hecho el 2026-07-19 (entrada «Despliegue del microservicio de campo»).*
+- [x] Añadir el vhost a Caddy + la variable `DOMAIN_CAMPO` y recargar (aditivo)
+      *→ Hecho el 2026-07-19 (entrada «Despliegue del microservicio de campo»).*
+- [x] Rellenar el `.env` (token, contraseñas, GW_LAT/LON) y desplegar el contenedor por SSH
+      *→ Hecho el 2026-07-19 (entrada «Despliegue del microservicio de campo»).*
+- [x] `flutter create .` local + compilar el APK (Gradle 8.7 / AGP ≥8.2.1 si el JDK es 21)
+      *→ Hecho: APK firmado y publicado como release v1.0.0 (2026-07-19).*
 - [ ] Prueba **end-to-end** con la sonda: sesión completa, desajuste de fPort, CSV, Clase C
 
 ---
@@ -1585,8 +1604,9 @@ se mantienen.
 
 - [ ] Instalar el APK v2 y probar en el teléfono el replay y el borrado con datos reales.
 - [ ] Las corridas de campo de verdad: terraza (LoS), cerro (16 km), y **Clase C / H4**.
-- [ ] Enganchar `cruzar.py` para cruzar la microSD (enviado) contra el CSV de la app
+- [x] Enganchar `cruzar.py` para cruzar la microSD (enviado) contra el CSV de la app
       (recibido) y obtener el PDR definitivo (hoy apunta al dashboard viejo).
+      *→ Hecho: `cruzar.py` ya cruza la microSD con el CSV de la app (2026-07-19); se usó en las pruebas de banco del 2026-08-29.*
 
 ---
 
@@ -1917,8 +1937,9 @@ mitades no coincidieran, el número sería otro.
 - [ ] La pantalla de **Ayuda** de la app sigue describiendo el flujo de la v1 (elegir
       también en la sonda). No es incorrecta —es literalmente el respaldo— pero ya no es
       el camino normal.
-- [ ] Publicar el APK de la v2 (`gh release create`) y las corridas de campo reales con
+- [x] Publicar el APK de la v2 (`gh release create`) y las corridas de campo reales con
       el flujo nuevo.
+      *→ Hecho: el APK se publicó como release v2.3.0 (2026-10-13), que incluye la v2; las corridas de campo con el flujo nuevo se hicieron en la Serie 1 y en la Serie 2 (cerro, 2026-09-27).*
 
 ---
 
@@ -2302,6 +2323,8 @@ decisiones vigentes (D-60, D-61).
 `campo.pi-caro.org` (imagen nueva + `PING_INTERVAL_S` en el `.env`; la tabla
 `downlinks` se crea sola en el arranque) y matar el `nohup` del pinger viejo si
 siguiera vivo.
+
+*→ Redespliegue hecho: en las pruebas de banco del 2026-08-29 el gate de clase y el ping ligado a la sesión ya funcionaban en `campo.pi-caro.org`. La bitácora no registra si se mató el `nohup` del pinger viejo.*
 
 ---
 
@@ -3049,3 +3072,102 @@ doble, el del Tec no es legible; faltan IEEE e IEA en los organizadores»:
 - **Organizan** pasa a verse en todas las pantallas: TecNM, ITPA, IEEE e IEA.
 - **Gateways**: se cargaron en ChirpStack las ubicaciones de ITPA-IOT-GW00 y
   del gateway del laboratorio; el mapa muestra ahora los 3 gateways activos.
+
+## 2026-12-05 — INCIDENTE I-02 · T-Beam Supreme de terreno dañada por un MOSFET conectado directo a los pines
+
+**Fecha:** 2026-12-05. **Impacto:** se da por **perdida** la T-Beam Supreme de pruebas de
+terreno (DevEUI terminado en 0901). Se encarga una placa de reemplazo. **Los experimentos,
+corridas y resultados obtenidos con esta placa siguen siendo válidos**: el daño ocurrió
+después y no los afecta.
+
+### Qué pasó
+
+Al intentar activar un **MOSFET externo**, el circuito se conectó **directo a los pines** de
+la placa, sin resistencia de gate, sin pull-down y sin revisar la configuración. Se produjo un
+corto y la placa se calentó.
+
+### Diagnóstico (sin el circuito externo)
+
+| Prueba | Resultado |
+|---|---|
+| Alimentada con eliminador USB, sin batería | No se calienta; sin LEDs ni OLED |
+| Botón PWR (pulsación corta, y apagado forzado largo + encendido) | No enciende |
+| VBUS–GND / VSYS–GND | 5 V / 5 V: entrada USB y ruta de alimentación de la AXP2101 correctas |
+| Conectada a la PC (cable verificado con otra placa) | No enumera; Windows tampoco registra un dispositivo con error |
+| **SOM ESP32-S3 extraído del socket M.2**, con su propio USB-C; BOOT + RST y BOOT al conectar | **No enumera** (en modo de descarga el S3 enumera por hardware aunque el firmware esté dañado) |
+
+**Conclusión:** el **SOM** (ESP32-S3 o su regulador de 3,3 V) quedó dañado. La causa más
+probable es que un pin recibió un voltaje mayor a 3,3 V o un corto directo a través del MOSFET.
+No se midió el 3V3 del SOM; con el daño confirmado, ya no cambia la decisión.
+
+**La placa base podría servir** (VBUS y VSYS correctos), pero no se probó con un SOM sano.
+Antes de montarle un SOM nuevo, medir que 3V3–GND en el socket M.2 no esté en corto.
+
+### Cómo se conecta un MOSFET a un ESP32
+
+- Gate al GPIO **con una resistencia de 100–220 Ω**.
+- **Pull-down de 10 kΩ** entre gate y GND.
+- Source a **GND común**; la carga entre +V y drain.
+- MOSFET *logic-level*, que conduzca bien con 3,3 V (p. ej. AO3400, IRLZ44N).
+- **Ningún voltaje mayor a 3,3 V debe llegar a un pin del ESP32.** Revisar el pinout del
+  encapsulado (el orden G-D-S cambia entre modelos) antes de energizar.
+
+### Decisión (usuario)
+
+- Se cierra el diagnóstico y la placa se da por perdida; se encarga otra T-Beam Supreme.
+- **Nota para el proyecto: seleccionar mejor a los alumnos que trabajan con el hardware de
+  PiCARO.** Quien vaya a conectar circuitos externos a las placas del proyecto debe demostrar
+  antes que sabe hacerlo de forma segura.
+
+## 2026-12-19 — D-68 · Publicación de la campaña: se pospone hasta medir la Clase C
+
+**Contexto.** Se evaluó publicar la campaña (jul–oct 2026, `reporte/`) como artículo con
+revisión por pares. Revistas revisadas en sus páginas oficiales el 2026-12-19:
+
+| Revista | Costo | Notas |
+|---|---|---|
+| *Data in Brief* (Elsevier) | 1,600 USD; ~1,440 con el descuento por país para México | Artículo de datos, sin conclusiones. Descartada por costo |
+| *IEEE Latin America Transactions* | 250 USD | Pide trabajo que no esté «disponible para descargar». Descartada |
+| **JART** (UNAM, ICAT) | **Gratis** | **Elegida.** Solo inglés; Scopus (no JCR); CC BY-NC-SA 4.0; regular ≤ 30,000 caracteres, comunicación corta ≤ 15,000. Preprint o postprint solo después de la aprobación |
+| *Computación y Sistemas* (IPN, CIC) | Gratis | Alternativa: español o inglés, JCR (IF 0.8 declarado); rechaza con similitud > 35 % |
+
+**Decisiones (usuario).**
+- **Revista: JART**, y **arXiv después de la aceptación**, no antes.
+- **Autor único** (Omar Francisco Velázquez Juárez), afiliación TecNM, campus ITPA; los
+  apoyos van en agradecimientos.
+- **Datos en un registro aparte de Zenodo**, de tipo conjunto de datos, CC BY 4.0, enlazado
+  al DOI del repositorio (10.5281/zenodo.25428009). Aún no se crea.
+- **Se pospone el artículo hasta medir la Clase C.** Con los datos actuales no hay un aporte
+  original defendible:
+  - «La geometría del trayecto pesa más que la distancia» es teoría de propagación conocida,
+    y hay mediciones LoRa previas de 15–30 km con línea de vista.
+  - El cerro es una sola sesión de un solo día.
+  - La comparación Clase A frente a Clase C, la pregunta original del experimento, quedó sin
+    medir (§5 y §7 del reporte).
+
+**Consulta al editor: no se envió.** El borrador del correo a JART (Dr. Gabriel Ascanio,
+contacto principal: gabriel.ascanio@icat.unam.mx, con copia a jart@icat.unam.mx; verificado
+en el sitio de la revista el 2026-12-19) está en
+`C:\Users\ovela\OneDrive\Desktop\correo_JART.txt`. Su enfoque («geometría frente a
+distancia») ya no aplica: reescribirlo cuando haya datos de Clase C.
+
+### Para continuar desde aquí
+
+1. **Analizar los números actuales** para detectar qué sí puede ser aporte. Ángulos con
+   posible valor, aún sin verificar:
+   - latencia real de comandos en Clase A y su degradación con el PDR (mediana 9,6 s con
+     buen enlace; 46,2 s y máximo 226,9 s con PDR 47 %);
+   - pérdida de trayecto medida en US915 en el centro de México (presupuesto en espacio
+     libre 24 dB optimista; *n* = 1,89, σ = 9 dB, solo descriptivo).
+
+   En la búsqueda del 2026-12-19 no aparecieron mediciones de campo de latencia Clase A
+   en radiosondas ni un exponente de LoRa en US915 medido en Latinoamérica. Hay que
+   confirmarlo con una revisión de literatura formal.
+2. **Diseñar la segunda campaña para medir la Clase C** (latencia propia del encolado a la
+   recepción en la sonda), con la clase verificada en cada sesión (D-60, D-62) y más de una
+   sesión por escenario.
+3. **Pasar a un CSV publicado, o quitar del texto, las cifras que hoy solo están en esta
+   bitácora:** presupuesto en espacio libre (−85,8 dBm), pronóstico con *n* = 2
+   (−108,7 dBm), RTT de ~180 ms y sensibilidad del receptor.
+4. Con los datos de Clase C: replantear el artículo, crear el registro de datos en Zenodo
+   y consultar al editor de JART antes de redactar.
