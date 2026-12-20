@@ -717,10 +717,10 @@ propósito es el alcance —aunque el margen a SF9 ya fuera de 40 dB—.
 | A-07 | Dashboard/app de campo para operar la campaña desde el móvil | 🟢 **Operativa y probada en campo (2026-07-19)** — `https://campo.pi-caro.org`; primera corrida real capturada de extremo a extremo (URBANO-A-2, 42 rx). Añadidos replay y borrado de sesiones (contrato v1.2, 34 tests). Pendiente: las corridas de campo en sí (terraza, cerro; Clase C / H4) |
 | A-08 | Centinela de batería `0xFF` saturado a 100 % en el payload | ✅ **Cerrada 2026-07-19** — payload manda `0xFF`=desconocido (no 100), `decoder.js` lo traduce a null, el OLED muestra `Bat --`. Firmware flasheado y decoder desplegado a los dos perfiles de terreno |
 | A-09 | ~~Sector ciego del gateway hacia el oeste~~ → **Dispersión del RSSI en entorno urbano** | ✅ **Cerrada 2026-12-19 (D-69)** — el manual fija cómo se coloca la sonda y no alcanzar PDR ≥ 80 % en URBANO móvil se reporta como resultado, no como fallo. Antes: 🟡 **reformulada y NO bloqueante (2026-08-29, tarde)** — con el cruce completo, las cuatro pruebas de banco dan **PDR 96,7–100 %** incluida la del punto de −101,4 dBm: no hay sector ciego, hay *shadowing* urbano del punto de medida. El tinaco está 1 m **por debajo** de la antena y no obstruye (verificado en sitio). Extrapolando a 15,27 km con n=2, el cerro sale **viable** (margen SF10 de +17 a +47 dB). Ver [`docs/PRUEBA-RF-BANCO.md`](docs/PRUEBA-RF-BANCO.md) §9 |
-| A-10 | El `run_id` de la sonda y el `run_label` del servidor pueden divergir | 🟡 **Abierta (2026-08-29)** — en las pruebas de banco la sonda escribió `20260829-URBANO-A`, `-A-2`, `-A-3` mientras el servidor abría `-A-2`, `-A-3`, `-A-4`: cada uno numera sus intentos por su cuenta y el servidor ya había gastado el nombre base. `cruzar.py` empareja **por nombre de fichero**, así que el cruce sale mal en silencio si no se corrige a mano. Se emparejó por ventana temporal. Falta decidir el arreglo (que la app fije el `run_id` de la sonda, o cruzar por tiempo y no por nombre). **Decidido 2026-12-19 (D-69): las dos cosas**; pendiente de implementar |
+| A-10 | El `run_id` de la sonda y el `run_label` del servidor pueden divergir | 🟢 **Implementada en código (2026-12-19, D-70), falta probarla en placa.** Antes: 🟡 abierta (2026-08-29) — en las pruebas de banco la sonda escribió `20260829-URBANO-A`, `-A-2`, `-A-3` mientras el servidor abría `-A-2`, `-A-3`, `-A-4`: cada uno numera sus intentos por su cuenta y el servidor ya había gastado el nombre base. `cruzar.py` empareja **por nombre de fichero**, así que el cruce sale mal en silencio si no se corrige a mano. Se emparejó por ventana temporal. Falta decidir el arreglo (que la app fije el `run_id` de la sonda, o cruzar por tiempo y no por nombre). **Decidido 2026-12-19 (D-69): las dos cosas**; pendiente de implementar |
 | A-11 | JoinRequest con **MIC inválido** tras un re-join en el cerro: la Clase C no se pudo medir | 🟢 **Corregida en firmware (2026-09-28), pendiente de probar el re-join por BLE con la app** — causa en RadioLib 7.7.1: `processJoinAccept()` fija `rev` antes de verificar el MIC. Remedio en `lorawan.cpp`: tras cada join fallido y en cada re-join se **reconstruye el nodo** conservando solo los nonces (`rearmar_nodo`). Verificado en banco con `PICARO_TEST_REV_CORRUPTO=1`: ChirpStack registró `Invalid MIC` (el síntoma del cerro) y el intento siguiente unió. Ver entrada 2026-09-28 |
-| A-12 | Pérdidas concentradas en **905,3 MHz** en CERRO16-A | 🟡 **Abierta (2026-09-27)** — 19–20 de las 24 pérdidas en ese canal (PDR 47 % frente a ~98,5 % en los otros siete). No aparece en las 11 corridas anteriores y cesa a las ~14:36: interferente transitorio. Pendiente: barrido de espectro en el gateway. **2026-12-19 (D-69):** sin equipo nuevo; se analiza el ruido por canal que reporte el gateway y se vigila 905,3 MHz en la segunda campaña |
-| A-13 | **ITPA-IOT-GW00 en línea pero sin recepción** | 🔴 **Abierta (2026-09-28)** — envía estadísticas cada 30 s, pero **0 paquetes recibidos al día** del 20 al 28 de septiembre, salvo 16 el 27 (8 del T-Beam en el cerro, a −117 dBm / −18 dB). El SenseCap recibe 7–9 mil al día. Revisar antena, conector, coaxial y plan de canales. Mientras tanto, la campaña depende de un solo gateway. **2026-12-19 (D-69):** revisión remota de configuración y estadísticas, y después en sitio |
+| A-12 | Pérdidas concentradas en **905,3 MHz** en CERRO16-A | 🟡 **Abierta (2026-09-27); interferente confirmado con el SNR del gateway, sin ubicar (2026-12-19, revisión remota)** — 19–20 de las 24 pérdidas en ese canal (PDR 47 % frente a ~98,5 % en los otros siete). No aparece en las 11 corridas anteriores y cesa a las ~14:36: interferente transitorio. Pendiente: barrido de espectro en el gateway. **2026-12-19 (D-69):** sin equipo nuevo; se analiza el ruido por canal que reporte el gateway y se vigila 905,3 MHz en la segunda campaña |
+| A-13 | **ITPA-IOT-GW00 en línea pero sin recepción** | 🟡 **Reformulada (2026-12-19, revisión remota): no está sordo, tiene un déficit de sensibilidad en el borde frente a GW01; configuración correcta. Pendiente la visita en sitio (`analisis/resultados/gateways/INFORME-A12-A13.md` §2.8).** Antes: 🔴 abierta (2026-09-28) — envía estadísticas cada 30 s, pero **0 paquetes recibidos al día** del 20 al 28 de septiembre, salvo 16 el 27 (8 del T-Beam en el cerro, a −117 dBm / −18 dB). El SenseCap recibe 7–9 mil al día. Revisar antena, conector, coaxial y plan de canales. Mientras tanto, la campaña depende de un solo gateway. **2026-12-19 (D-69):** revisión remota de configuración y estadísticas, y después en sitio |
 
 ### A-03 — cómo cerrarla *(resuelta el 2026-08-29 con el perfil SRTM; se conserva el planteamiento)*
 
@@ -3234,3 +3234,197 @@ detalle está en el sitio y en su reporte técnico.
    consultar a JART.
 
 **Por aclarar cuando llegue la placa:** si el DevEUI sigue siendo el mismo.
+
+## 2026-12-19 — D-70 · A-10 resuelta en código: la app fija el nombre de la corrida en la sonda, y `cruzar.py` comprueba el tiempo
+
+**Qué pasaba.** La sonda y el servidor numeraban los intentos por su cuenta. Al revisar el
+código se vio algo más preciso que lo anotado en A-10: `cruzar.py` ya filtraba lo recibido
+por fPort y ventana temporal, así que **el PDR nunca estuvo afectado**. Lo que fallaba en
+silencio era saber qué sesión del servidor corresponde a cada CSV de la microSD.
+
+**Decisión (D-69: las dos cosas).**
+1. **La app fija el `run_id`.** Tras `POST /session/start`, la orden de arrancar por BLE
+   lleva el `run_label`: op `0x04` = «seleccionar con nombre», `[0x04, modo, nombre]`, de
+   3 a 33 B (Addendum C de `equipo/CONTRATO-BLE.md`).
+   - La sonda valida el nombre (1 a 31 caracteres, `A-Z`, `0-9` y `-`, sin guion al
+     principio ni al final). Si no cumple, responde ATT `0x83` y no arranca.
+   - Si `<nombre>.csv` ya existe en la microSD, no mezcla: vuelve a la numeración propia
+     (D-39) y lo avisa en el log.
+   - Con el botón (RF-8) o con el op `0x01` se numera como siempre.
+   - El mismo cambio va en la T3 (`firmware_lora32/`).
+   - El OLED no cambia (regla de D-48); el `run_id` sale en el log serie.
+2. **`cruzar.py` comprueba nombre y tiempo.** Para cada CSV de la microSD da un estado
+   (`OK`, `SIN_SOLAPE`, `NOMBRE_DISTINTO`, `SIN_SESION`, `SIN_HORA`), escribe
+   `emparejamiento.csv`, marca con `[!]` lo que no casa y propone la sesión que encaja por
+   tiempo, sin emparejar nada solo.
+3. **Ayuda de la app reescrita al flujo v2.** App 2.4.0+10, **sin publicar**.
+
+**Alternativas descartadas.**
+- *Una característica `Nombre` aparte:* serían dos escrituras, y entre ellas cabe una caída
+  del enlace o un arranque con el nombre anterior.
+- *Mandar fecha e intento en binario:* ataría el firmware al formato del `run_label`.
+- *Reutilizar un nombre existente en la microSD:* mezclaría dos corridas, lo que D-39 prohíbe.
+- *Cruzar solo por tiempo:* ya se hacía para el PDR; faltaba verificar la identidad.
+
+**Compatibilidad.** `ver` sigue en `0x01`. Una app 2.4 contra firmware anterior recibe ATT
+`0x82`, repite con `0x01` y avisa al operador. El microservicio no cambia; desde ahora el
+formato del `run_label` forma parte del contrato BLE.
+
+**Verificación (sin placa).** `idf.py build` limpio en la T-Beam (77 % libre) y en la T3
+(78 % libre). `flutter test` 52/52 (16 nuevas); `flutter analyze` sin avisos nuevos. APK de
+debug compilado; el de release compila y solo falla al firmar en la copia de trabajo, sin
+`key.properties`. `pytest analisis/tests` 10/10, con el caso del banco del 2026-08-29.
+
+**Pendiente.**
+- [ ] En placa, con la T-Beam nueva: escritura larga con MTU 247 y con MTU 23, CSV con el
+      `run_label`, colisión en la microSD, degradación de la app 2.4 contra firmware
+      antiguo, y que un arranque por botón no herede el nombre anterior.
+- [ ] Publicar el APK 2.4.0 y flashear las sondas: requiere aprobación del autor.
+
+---
+
+## 2026-12-19 — D-71 · Cifras del enlace en un CSV y análisis de latencia Clase A y exponente (D-68, puntos 1 y 3)
+
+**Cifras de bitácora → CSV (D-68, punto 3).** `reporte/scripts/d68_cifras_enlace.py` genera
+`reporte/datos/cifras_enlace.csv`: una fila por cifra, con valor, fórmula, entradas y
+fuente. El script vive en `reporte/scripts/`, junto a `t1_analisis.py`, y no en `analisis/`
+como decía D-69.
+- Espacio libre en el cerro: **−85,8 dBm** se reproduce con 22 dBm (lo que aplica RadioLib).
+  Con los 20 dBm de EXPERIMENTO §4.4 serían −87,8 dBm.
+- **El margen SF10 era +46 dB, no +44**: los +44 salían de 20 dBm. Corregido en el reporte §4.2.
+- Pronóstico con *n* = 2: **−108,7 dBm** se reproduce desde la sesión 35 (−72,2 dBm a
+  0,229 km). Con la resolución de 0,1 km de los CSV publicados sale −109,8 dBm.
+- Sensibilidad: SX1276 Rev. 4, Table 10 (SF7–SF10: −123/−126/−129/−132 dBm); SX1262
+  Rev. 1.1, Table 3-8 (SF7 −124 dBm; SF8–SF10 derivadas y marcadas así).
+- **RTT de ~180 ms: no reproducible.** Solo consta en R-01, sin método ni serie. Queda en el
+  CSV con su procedencia, el método para medirlo y una cota superior reproducible (0,64 s
+  del uplink al txack en GW00).
+
+**Latencia Clase A y exponente (D-68, punto 1).** `reporte/scripts/d68_latencia_exponente.py`
+y `reporte/borradores/RESULTADOS-D68.md`. Solo descriptivo.
+- Sesión 41 (cerro, PDR 92 %): mediana 9,6 s [8,0; 11,1], n = 28. Sesión 64 (PDR 47 %):
+  46,2 s [26,2; 68,1], n = 37.
+- **La 64 la explica una cola, no solo el PDR.** El microservicio encola un ping cada 60 s y
+  cada uplink recibido saca uno solo: la réplica FIFO acierta 34 de 37 pings con menos de
+  1 s de error. Ocupación de la cola: 0,70 en la 64 y 0,15 en la 41. Para un comando
+  aislado se esperarían ~28 s de mediana (inferido).
+- Exponente: *n* = 1,89, IC 95 % [1,07; 2,71], 12 sesiones de 3 sitios. Sin el cerro, 2,44.
+  Depende de un solo punto y el intervalo es compatible con *n* = 2.
+
+**Por decidir (usuario).**
+1. La frase del reporte §3.3 que atribuye `rx1_delay = 5 s` al RTT contradice R-01.
+2. La figura 2 usa −125 dBm en SF7; las hojas de datos dan −123 (SX1276) o −124 (SX1262).
+3. `T1-resultados.md` y `T2-lecciones-tecnicas.md` siguen citando la bitácora para estas cifras.
+4. El protocolo de ping de la segunda campaña: encolar el siguiente solo cuando salió el
+   anterior, o registrar la profundidad de la cola.
+
+---
+
+## 2026-12-19 — D-72 · Revisión de literatura: el aporte está en la latencia A frente a C, no en la geometría
+
+**Qué se hizo.** Revisión narrativa (no sistemática) con academic-research-skills, en
+OpenAlex, Crossref y un buscador web, con ~45 cadenas en inglés y español. Quedan **40
+referencias verificadas** (38 con DOI resuelto). En `reporte/borradores/literatura/`:
+`REVISION-LITERATURA.md`, `referencias.bib` y `referencias.ris`. Solo 7 se leyeron en texto
+completo o en parte; cada referencia lo indica.
+
+**Hallazgos.**
+- **Latencia de downlinks:** no hay mediciones publicadas en globos ni radiosondas, en
+  ninguna clase. Los trabajos con globos miden solo uplink. La latencia de Clase C medida
+  más cercana es estática y a corta distancia (3,6–3,8 s de media; Sisinni et al., 2023).
+- **Exponente en US915:** en Latinoamérica solo hay medidas a ≤ ~3 km, casi todas sin línea
+  de vista (Colima, Belém, Pasto, Bogotá, Medellín). Ninguna de llano a cerro de 10–30 km.
+- **«La geometría pesa más que la distancia» ya está publicado** (Gaelens et al., 2017;
+  Demetri et al., 2019; Bruno et al., 2026): se cita como confirmación, no como aporte.
+
+**Valoración del aporte (propuesta, por aprobar).**
+1. **Latencia de comandos A frente a C, medida en la sonda**, a 2,8–15 km y en vuelo: no se
+   encontró publicada. Es el aporte más claro y depende de la segunda campaña.
+2. Latencia de Clase A con enlace degradado. La revisión la atribuía a posibles pérdidas en
+   ráfaga, pero el análisis de D-71 la explica mejor con la **cola de pings** del
+   microservicio: es un efecto del método de medida, no un hallazgo sobre el canal.
+3. Exceso de pérdida de ~24 dB en US915 a 15,2 km con línea de vista: dato regional, no
+   modelo; un solo enlace y un solo día.
+
+**Zotero:** no se importó porque la aplicación no estaba abierta. Para hacerlo: abrir
+Zotero, crear y seleccionar la colección «PiCARO - D-68» e importar
+`reporte/borradores/literatura/referencias.ris`.
+
+**Para continuar.** Decidir si la pregunta central del artículo es la latencia A frente a C.
+Antes de escribir «primera medición», repetir la búsqueda en IEEE Xplore y Scopus.
+
+---
+
+## 2026-12-19 — D-73 · Manual de colocación (A-09) y Adenda 2: diseño de la segunda campaña (Clase C, H4)
+
+1. **Colocación de la sonda.** `docs/MANUAL-DE-CAMPO.md` gana el §3.1 (cómo se coloca) y el
+   §3.2 (PDR bajo en URBANO móvil). Antena vertical y despejada, apoyada, nunca bajo una
+   losa; en URBANO fuera del vehículo y sujeta; TERRAZA orientada al ESE (D-19); en el
+   cerro, el cuerpo fuera de la línea al gateway; mismo punto en cada jornada y misma
+   colocación en A y C. No alcanzar PDR ≥ 80 % en URBANO móvil se reporta como resultado,
+   siempre que la corrida esté completa, el equipo sano y la colocación anotada.
+   `docs/EXPERIMENTO.md` pasa a la revisión 1.3 **sin cambiar ningún criterio numérico**.
+2. **Adenda 2 de `docs/EXPERIMENTO.md`.** Diseño pre-registrado de la segunda campaña:
+   TERRAZA y CERRO16, A y C, **3 jornadas por escenario (12 corridas)**, T-Beam Supreme.
+   Latencia *L* = *t*_rx (sonda, UTC por PPS del GPS) − *t*_enc (microservicio, NTP). El
+   umbral de 1 s de H4 solo se evalúa con incertidumbre ≤ 100 ms; si no, solo la hipótesis
+   secundaria H4-R (que la Clase C reduzca la latencia). Clase verificada por cuatro vías en
+   cada corrida. Riesgos A-11, A-12, A-13, D-41 y A-10 con su mitigación.
+
+**Hallazgos.**
+- El ping cada 60 s con uplinks cada 8 s cae solo en **dos fases** del ciclo y sesga la
+  latencia de Clase A: hace falta un intervalo aleatorio (50–70 s).
+- La hora de la sonda sale de la sentencia RMC: segundo entero y hasta ~1 s de atraso. El
+  pin PPS existe y no se usa.
+- No se sabe si la sonda escucha en Clase C mientras transmite y abre RX1/RX2 (~6,5 s de
+  cada 8 s). Se verifica en banco antes de la campaña.
+- Ningún script genera el `downlinks.csv` que espera `graficas.py`, y este deduce la clase
+  del final del `run_id` (falla con `-2`).
+
+**Pendiente (requiere aprobación, tarea por tarea).**
+- Brechas de instrumentación de la §A2.12: firmware F1–F5, microservicio M1–M5, app P1–P2 y
+  análisis N1–N6. Para evaluar el umbral de 1 s hacen falta antes F1, F2, F3, M1, M3, M4 y N1.
+- Supuestos de la §A2.13 por validar: 3 jornadas, H4-R, incertidumbre ≤ 100 ms, 10 cambios
+  de clase seguidos sin MIC inválido antes de la campaña, ping a 50–70 s, repetir la jornada
+  si pierde una corrida, protocolo de autonomía y la medida de comparación entre la placa
+  vieja y la nueva.
+
+---
+
+## 2026-12-19 — A-12 y A-13 · Revisión remota de los gateways (D-69)
+
+**Qué se hizo.** Revisión **en solo lectura** de ChirpStack (tabla `gateway`, métricas,
+logs), de los eventos del grabador y 40 min de escucha de las tramas de los gateways.
+Informe en `analisis/resultados/gateways/INFORME-A12-A13.md`; scripts
+`servidor/metricas_gateways.py`, `servidor/escucha_gateways.py` y
+`analisis/gateways_a12_a13.py`. No se cambió nada en el servidor ni en los gateways.
+
+**A-13 — GW00 no está sordo; tiene un déficit en el borde.**
+- Configuración correcta: US915 sub-banda 2, recibe en los 8 canales y en 904,6 MHz desde el
+  31 de agosto, estadísticas cada 30 s y 1 511 downlinks sin error.
+- El «0 al día» de septiembre no era una avería: GW00 solo oye nuestros nodos cuando están
+  cerca del ITPA, y la campaña estaba a 26–34 km. El laboratorio no servía de referencia: el
+  94 % de lo que recibe son JoinRequest ajenos.
+- Frente al Kerlink (GW01, a 81 m), con los mismos 4 795 uplinks: oye el 97 % de lo que llega
+  a GW01 con SNR ≥ 5 dB, pero solo el 41 % por debajo de −10 dB, y marca +8 dB de RSSI con
+  −1,2 dB de SNR (más ruido o calibración distinta).
+- Apunta a la cadena de RF o al entorno de la antena, no a la configuración. No se puede
+  saber desde aquí si del 20 al 28 de septiembre hubo además una avería luego corregida:
+  los datos diarios de esas fechas ya expiraron. La lista para la visita está en el
+  informe, §2.8.
+
+**A-12 — interferente confirmado, sin ubicar.**
+- No existe ruido por canal: ni Semtech UDP ni Basics Station lo reportan, y del 27 de
+  septiembre solo queda el agregado mensual.
+- Con el SNR de la jornada: 3 de los 9 paquetes que llegaron por 905,3 MHz en la ventana lo
+  hicieron con SNR de −12,5 a −19,5 dB y RSSI normal (2 de 204 en los otros canales).
+  Después de las 14:36, normal. Interferente intermitente dentro del canal.
+- Desde el 19 de octubre, 905,3 MHz recibe el 9,5 % ± 0,5 % de lo del laboratorio, sin días
+  atípicos (aunque los recuentos diarios no detectarían un episodio de media hora).
+- Vigilancia en la segunda campaña: escucha de tramas durante cada corrida, métricas por
+  hora antes de 48 h y un criterio de alarma por canal (informe, §3.5).
+
+**Aparte.** El token de la API REST que usa `servidor/perfil.py` da **401**: el log del LNS
+muestra dos API keys borradas en las 48 h anteriores. Hasta que se cree uno nuevo,
+`perfil.py` falla. Las consultas de esta revisión se hicieron por SSH; el acceso queda en
+`servidor/ids_privados.json` (fuera de git; formato en `ids_privados.example.json`).
