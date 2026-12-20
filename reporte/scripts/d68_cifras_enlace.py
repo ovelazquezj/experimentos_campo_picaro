@@ -137,7 +137,7 @@ pron_pub = rssi_ese - 20 * math.log10(d41_pub / d35_pub)
 fila("pronostico_n2_cerro_dist_publicada", "Misma cifra solo con las distancias de los CSV publicados",
      pron_pub, "dBm", "igual, con d redondeada a 0,1 km",
      f"d_ref = {d35_pub:g} km; d_cerro = {d41_pub:g} km", "datos/telemetria.csv; datos/sitios.csv",
-     nota="Sensibilidad al redondeo de la distancia: a 0,2 km, ±0,05 km equivalen a ±2,5 dB con n = 2.")
+     nota="Sensibilidad al redondeo de la distancia: a 0,2 km, ±0,05 km equivalen a entre −1,9 y +2,5 dB con n = 2.")
 margen_pron = pron - SENS_SX1276[10]
 fila("margen_sf10_pronostico", "Margen SF10 del pronóstico con n = 2", margen_pron, "dB",
      "pronostico_n2_cerro − sensibilidad SF10 (SX1276)", f"{pron:.2f} dBm; {SENS_SX1276[10]:g} dBm",
