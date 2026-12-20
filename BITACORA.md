@@ -716,11 +716,11 @@ propósito es el alcance —aunque el margen a SF9 ya fuera de 40 dB—.
 | A-06 | Conmutación de device profile entre ej.09 y experimento | ✅ **Cerrada 2026-08-29** — probada de extremo a extremo: en las cuatro pruebas de banco y en las corridas de la Serie 1 la app conmuta el perfil en cada arranque, y el gate de clase (D-60) lo verifica contra la clase efectiva de ChirpStack antes de dejar abrir la sesión. `servidor/perfil.py` sigue disponible como vía manual de respaldo (ver I-01, D-35, D-60) |
 | A-07 | Dashboard/app de campo para operar la campaña desde el móvil | 🟢 **Operativa y probada en campo (2026-07-19)** — `https://campo.pi-caro.org`; primera corrida real capturada de extremo a extremo (URBANO-A-2, 42 rx). Añadidos replay y borrado de sesiones (contrato v1.2, 34 tests). Pendiente: las corridas de campo en sí (terraza, cerro; Clase C / H4) |
 | A-08 | Centinela de batería `0xFF` saturado a 100 % en el payload | ✅ **Cerrada 2026-07-19** — payload manda `0xFF`=desconocido (no 100), `decoder.js` lo traduce a null, el OLED muestra `Bat --`. Firmware flasheado y decoder desplegado a los dos perfiles de terreno |
-| A-09 | ~~Sector ciego del gateway hacia el oeste~~ → **Dispersión del RSSI en entorno urbano** | 🟡 **Reformulada y NO bloqueante (2026-08-29, tarde)** — con el cruce completo, las cuatro pruebas de banco dan **PDR 96,7–100 %** incluida la del punto de −101,4 dBm: no hay sector ciego, hay *shadowing* urbano del punto de medida. El tinaco está 1 m **por debajo** de la antena y no obstruye (verificado en sitio). Extrapolando a 15,27 km con n=2, el cerro sale **viable** (margen SF10 de +17 a +47 dB). Ver [`docs/PRUEBA-RF-BANCO.md`](docs/PRUEBA-RF-BANCO.md) §9 |
-| A-10 | El `run_id` de la sonda y el `run_label` del servidor pueden divergir | 🟡 **Abierta (2026-08-29)** — en las pruebas de banco la sonda escribió `20260829-URBANO-A`, `-A-2`, `-A-3` mientras el servidor abría `-A-2`, `-A-3`, `-A-4`: cada uno numera sus intentos por su cuenta y el servidor ya había gastado el nombre base. `cruzar.py` empareja **por nombre de fichero**, así que el cruce sale mal en silencio si no se corrige a mano. Se emparejó por ventana temporal. Falta decidir el arreglo (que la app fije el `run_id` de la sonda, o cruzar por tiempo y no por nombre) |
+| A-09 | ~~Sector ciego del gateway hacia el oeste~~ → **Dispersión del RSSI en entorno urbano** | ✅ **Cerrada 2026-12-19 (D-69)** — el manual fija cómo se coloca la sonda y no alcanzar PDR ≥ 80 % en URBANO móvil se reporta como resultado, no como fallo. Antes: 🟡 **reformulada y NO bloqueante (2026-08-29, tarde)** — con el cruce completo, las cuatro pruebas de banco dan **PDR 96,7–100 %** incluida la del punto de −101,4 dBm: no hay sector ciego, hay *shadowing* urbano del punto de medida. El tinaco está 1 m **por debajo** de la antena y no obstruye (verificado en sitio). Extrapolando a 15,27 km con n=2, el cerro sale **viable** (margen SF10 de +17 a +47 dB). Ver [`docs/PRUEBA-RF-BANCO.md`](docs/PRUEBA-RF-BANCO.md) §9 |
+| A-10 | El `run_id` de la sonda y el `run_label` del servidor pueden divergir | 🟡 **Abierta (2026-08-29)** — en las pruebas de banco la sonda escribió `20260829-URBANO-A`, `-A-2`, `-A-3` mientras el servidor abría `-A-2`, `-A-3`, `-A-4`: cada uno numera sus intentos por su cuenta y el servidor ya había gastado el nombre base. `cruzar.py` empareja **por nombre de fichero**, así que el cruce sale mal en silencio si no se corrige a mano. Se emparejó por ventana temporal. Falta decidir el arreglo (que la app fije el `run_id` de la sonda, o cruzar por tiempo y no por nombre). **Decidido 2026-12-19 (D-69): las dos cosas**; pendiente de implementar |
 | A-11 | JoinRequest con **MIC inválido** tras un re-join en el cerro: la Clase C no se pudo medir | 🟢 **Corregida en firmware (2026-09-28), pendiente de probar el re-join por BLE con la app** — causa en RadioLib 7.7.1: `processJoinAccept()` fija `rev` antes de verificar el MIC. Remedio en `lorawan.cpp`: tras cada join fallido y en cada re-join se **reconstruye el nodo** conservando solo los nonces (`rearmar_nodo`). Verificado en banco con `PICARO_TEST_REV_CORRUPTO=1`: ChirpStack registró `Invalid MIC` (el síntoma del cerro) y el intento siguiente unió. Ver entrada 2026-09-28 |
-| A-12 | Pérdidas concentradas en **905,3 MHz** en CERRO16-A | 🟡 **Abierta (2026-09-27)** — 19–20 de las 24 pérdidas en ese canal (PDR 47 % frente a ~98,5 % en los otros siete). No aparece en las 11 corridas anteriores y cesa a las ~14:36: interferente transitorio. Pendiente: barrido de espectro en el gateway |
-| A-13 | **ITPA-IOT-GW00 en línea pero sin recepción** | 🔴 **Abierta (2026-09-28)** — envía estadísticas cada 30 s, pero **0 paquetes recibidos al día** del 20 al 28 de septiembre, salvo 16 el 27 (8 del T-Beam en el cerro, a −117 dBm / −18 dB). El SenseCap recibe 7–9 mil al día. Revisar antena, conector, coaxial y plan de canales. Mientras tanto, la campaña depende de un solo gateway |
+| A-12 | Pérdidas concentradas en **905,3 MHz** en CERRO16-A | 🟡 **Abierta (2026-09-27)** — 19–20 de las 24 pérdidas en ese canal (PDR 47 % frente a ~98,5 % en los otros siete). No aparece en las 11 corridas anteriores y cesa a las ~14:36: interferente transitorio. Pendiente: barrido de espectro en el gateway. **2026-12-19 (D-69):** sin equipo nuevo; se analiza el ruido por canal que reporte el gateway y se vigila 905,3 MHz en la segunda campaña |
+| A-13 | **ITPA-IOT-GW00 en línea pero sin recepción** | 🔴 **Abierta (2026-09-28)** — envía estadísticas cada 30 s, pero **0 paquetes recibidos al día** del 20 al 28 de septiembre, salvo 16 el 27 (8 del T-Beam en el cerro, a −117 dBm / −18 dB). El SenseCap recibe 7–9 mil al día. Revisar antena, conector, coaxial y plan de canales. Mientras tanto, la campaña depende de un solo gateway. **2026-12-19 (D-69):** revisión remota de configuración y estadísticas, y después en sitio |
 
 ### A-03 — cómo cerrarla *(resuelta el 2026-08-29 con el perfil SRTM; se conserva el planteamiento)*
 
@@ -2851,10 +2851,11 @@ double).
 
 **Pendiente:**
 - Instalar el APK 2.1.0 en el teléfono.
-- Probar desde la app la selección de VUELO por BLE y el re-join por BLE (A-11).
+- ~~Probar desde la app la selección de VUELO por BLE~~ (superado por el vuelo de
+  SatLink, D-69) y el re-join por BLE (A-11), que sigue pendiente.
 - Revisar en la microSD `*_lecturas.csv` y las columnas nuevas; en banco no se pudo
   leer sin sacar la tarjeta.
-- Ir al primer punto fijo.
+- ~~Ir al primer punto fijo.~~ (superado por el vuelo de SatLink, D-69)
 
 La sonda queda con el firmware de producción y VUELO-A seleccionada en el menú.
 
@@ -2988,12 +2989,12 @@ En A:
   - la sesión de prueba (52) se borró.
 
 **Pendiente:**
-- Instalar el APK 2.3.0 y correr VUELO-A desde la app con la T3, comprobando que llega
-  la distancia del teléfono.
+- ~~Instalar el APK 2.3.0 y correr VUELO-A desde la app con la T3, comprobando que llega
+  la distancia del teléfono.~~ (superado por el vuelo de SatLink, D-69)
 - Opcional: poner en `simulacion.h` el punto real de la prueba (solo afecta al mapa).
 - Opcional: cargar en ChirpStack las coordenadas de los gateways que están a 0,0.
 - La microSD de la T3 no monta (la tarjeta no responde): revisar si hay tarjeta.
-- Prueba de campo en Pabellón de Arteaga.
+- ~~Prueba de campo en Pabellón de Arteaga.~~ (superado por el vuelo de SatLink, D-69)
 
 ## 2026-10-17 — D-66 · Mapa público de la red en https://pi-caro.org
 
@@ -3171,3 +3172,65 @@ distancia») ya no aplica: reescribirlo cuando haya datos de Clase C.
    (−108,7 dBm), RTT de ~180 ms y sensibilidad del receptor.
 4. Con los datos de Clase C: replantear el artículo, crear el registro de datos en Zenodo
    y consultar al editor de JART antes de redactar.
+
+## 2026-12-19 — D-69 · Plan para lo que sigue abierto; el vuelo de SatLink cierra los pendientes de VUELO
+
+**El vuelo de SatLink 2026 ya se hizo.** Según https://satlink.ing/resultados-2026/,
+fue la noche del 28 de octubre de 2026, en el ITPA. Volaron tres sondas, y dos
+transmitieron telemetría por la red LoRaWAN de PiCARO: Orbitium (ITPA, Clase C), que
+llegó a 8478 m, y TAES (Clase A), que llegó a 5065 m. Ninguna llegó a 15 km. El
+detalle está en el sitio y en su reporte técnico.
+
+**Decisiones (usuario).**
+- **VUELO:** los pendientes de VUELO quedan superados por el vuelo y se tachan en
+  D-64 y D-65: los puntos fijos, VUELO por BLE desde la app, VUELO-A con la T3 y la
+  distancia del teléfono, y la prueba en Pabellón de Arteaga. El re-join por BLE
+  (A-11) sigue pendiente.
+- **A-10:** se hacen las dos cosas. La app fija el `run_id` de la sonda por BLE, y
+  `cruzar.py` comprueba además que la ventana de tiempo cuadra y avisa si no. Cambia
+  firmware, app, contrato BLE y análisis.
+- **Ayuda de la app:** se reescribe al flujo v2 en la misma versión que A-10, con un
+  solo APK.
+- **A-09:** se cierra. El manual fija cómo se coloca la sonda (antena vertical, fuera
+  del vehículo), y no alcanzar PDR ≥ 80 % en URBANO móvil se reporta como resultado.
+- **A-13:** primero se revisan en remoto la configuración y las estadísticas del
+  GW00; después, en sitio, la antena, el conector y el coaxial.
+- **A-12:** sin equipo nuevo. Se analiza el ruido por canal que reporte el gateway y
+  se vigila 905,3 MHz en la segunda campaña.
+- **T-Beam de reemplazo:** sin fecha. Las pruebas en placa esperan a que llegue.
+- **Clase C (H4):** se mide con la T-Beam, para que los datos sean comparables con la
+  primera campaña. Mientras tanto se diseña en escritorio, como **adenda al
+  documento del experimento**.
+- **Autonomía (Adenda 1):** se mantiene; hay medidor de corriente USB. Se hace
+  cuando llegue la T-Beam.
+- **T3:** solo se revisa su microSD. La prueba negativa del CCCD espera a la T-Beam.
+- **Cifras que solo están en la bitácora** (D-68, punto 3): se calculan con un script
+  en `analisis/` que publica un CSV, y el reporte las cita desde ahí.
+- **Revisión de literatura** (D-68, punto 1): con academic-research-skills, y las
+  referencias van a Zotero.
+
+### Plan
+
+1. **Escritorio, ya:**
+   - A-10 junto con la Ayuda de la app;
+   - el manual de colocación (A-09);
+   - el CSV de cifras;
+   - la revisión de literatura y el análisis de latencia Clase A y del exponente;
+   - la adenda de la segunda campaña.
+2. **Infraestructura y T3:**
+   - A-13, primero en remoto y luego en sitio;
+   - A-12 con los datos del gateway;
+   - la microSD de la T3.
+3. **T-Beam nueva (en banco):**
+   - medir 3V3–GND en el socket M.2 antes de montar el SOM; revisar el DevEUI y las
+     credenciales;
+   - pruebas: NVS, `FINALIZADO` por servidor y microSD, re-join por BLE (A-11, D-62),
+     Fase E (emparejar un móvil nuevo, P4, gestos), CCCD, `*_lecturas.csv`, replay y
+     borrado, y A-10 en placa;
+   - ensayo de autonomía.
+4. **Segunda campaña de campo:** terraza y cerro en A y C, con la clase verificada en
+   cada sesión y más de una sesión por escenario.
+5. **Publicación** (D-68): replantear el artículo, crear el registro en Zenodo y
+   consultar a JART.
+
+**Por aclarar cuando llegue la placa:** si el DevEUI sigue siendo el mismo.
