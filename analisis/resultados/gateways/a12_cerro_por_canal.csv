@@ -1,0 +1,17 @@
+canal_mhz,ventana,recibidos,rssi_mediana_dbm,snr_mediana_db,snr_minima_db,recibidos_con_snr_menor_-8db
+903.9,fCnt<=237 (con perdidas),30,-110.0,2.75,-1.75,0
+903.9,fCnt>237 (sin perdidas),7,-110,2.5,1.75,0
+904.1,fCnt<=237 (con perdidas),28,-112.0,0.5,-5.0,0
+904.1,fCnt>237 (sin perdidas),7,-112,0.5,-0.25,0
+904.3,fCnt<=237 (con perdidas),30,-109.0,1.88,-2.25,0
+904.3,fCnt>237 (sin perdidas),7,-109,1.0,-4.75,0
+904.5,fCnt<=237 (con perdidas),27,-108,2.5,-9.25,1
+904.5,fCnt>237 (sin perdidas),9,-109,1.5,-11.5,1
+904.7,fCnt<=237 (con perdidas),29,-112,-0.25,-8.75,1
+904.7,fCnt>237 (sin perdidas),8,-112.0,0.75,-1.0,0
+904.9,fCnt<=237 (con perdidas),30,-112.0,1.88,0.0,0
+904.9,fCnt>237 (sin perdidas),8,-112.5,1.12,-0.5,0
+905.1,fCnt<=237 (con perdidas),30,-110.0,3.25,-1.0,0
+905.1,fCnt>237 (sin perdidas),8,-110.0,3.5,0.5,0
+905.3,fCnt<=237 (con perdidas),9,-111,1.25,-19.5,3
+905.3,fCnt>237 (sin perdidas),8,-110.0,2.38,0.75,0

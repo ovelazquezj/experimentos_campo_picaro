@@ -1,0 +1,5 @@
+gateway,alta_utc,ultima_conexion_utc,intervalo_estadisticas_s,region
+ITPA-IOT-GW00,2026-08-31 21:06:50.718988+00,2026-12-20 03:14:48.089944+00,30,us915_1
+ITPA-IOT-GW01-kibts,2026-10-09 00:48:36.937052+00,2026-12-20 03:15:02.831305+00,30,us915_1
+SenseCap-laboratorio,2026-07-18 23:05:25.054538+00,2026-12-20 03:14:56.931986+00,30,us915_1
+gateway-sin-conectar,2026-09-17 13:52:38.41756+00,,30,
