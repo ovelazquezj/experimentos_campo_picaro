@@ -3428,3 +3428,25 @@ Informe en `analisis/resultados/gateways/INFORME-A12-A13.md`; scripts
 muestra dos API keys borradas en las 48 h anteriores. Hasta que se cree uno nuevo,
 `perfil.py` falla. Las consultas de esta revisión se hicieron por SSH; el acceso queda en
 `servidor/ids_privados.json` (fuera de git; formato en `ids_privados.example.json`).
+
+## 2026-12-20 — Rotación del token de la API de ChirpStack
+
+**Qué pasó.** El autor borró dos API keys de ChirpStack por un problema de seguridad (se vio
+en la revisión remota de A-12/A-13: `servidor/perfil.py` daba 401). Creó una nueva.
+
+**Qué se cambió.**
+- **Local:** el token nuevo está en el archivo que leen `servidor/perfil.py` y
+  `servidor/desplegar_decoder.py` (ruta en `servidor/ids_privados.json`, fuera de git). Solo
+  el usuario del autor puede leerlo. Verificado: `perfil.py` vuelve a consultar ChirpStack.
+- **Microservicio de campo:** tenía uno de los tokens revocados (la API respondía 401 desde
+  el contenedor), así que abrir una sesión habría fallado al conmutar el perfil o leer la
+  clase (D-60). Se sustituyó solo la línea `CHIRPSTACK_TOKEN` del `.env` del servidor y se
+  recreó el contenedor `picaro-campo` sin reconstruir la imagen. Copia del `.env` anterior
+  en `/opt/picaro-campo/despliegue-campo/.env.bak.202612202013` (contiene el token revocado).
+- Verificado: la API responde 200 con el token del contenedor y
+  `https://campo.pi-caro.org/health` responde 200.
+
+**Nota.** El token no se escribe en el repositorio ni en esta bitácora.
+
+**Aparte, sin tocar.** `perfil.py` muestra que el device de terreno tiene asignado un perfil
+que no reconoce (ni ej09, ni terreno-a, ni terreno-c).
