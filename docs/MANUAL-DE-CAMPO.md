@@ -439,8 +439,16 @@ indicador aparte, no como bloqueo. El botón **Abortar**, en cambio, **está sie
 disponible**, con Bluetooth o sin él: una sesión abierta en el servidor tiene que poder
 cerrarse aunque el enlace se haya caído.
 
+**El nombre de la corrida viaja con la orden** (app ≥ 2.4.0, D-70). La app le pasa a
+la sonda el nombre de la sesión que acaba de abrir el servidor, p. ej.
+`20260829-URBANO-A-2`, y la sonda nombra así su CSV de la microSD. Los dos lados se
+llaman igual. Si la app avisa de que **la sonda no recibió el nombre**, el firmware de
+la sonda es anterior: la corrida vale, pero su CSV puede llamarse distinto de la
+sesión.
+
 Anota en la hoja de campo el momento de arrancar: hora UTC de inicio, corrida y carga
-de batería.
+de batería. Con la hora, el análisis comprueba que el CSV de la microSD y la sesión del
+servidor son la misma corrida.
 
 ### 7.2 Con el botón (respaldo)
 
@@ -651,8 +659,9 @@ y vuelve al menú.
 > que después se cruza la microSD.
 
 Abortar es una operación normal y limpia. Lo ya registrado **no se pierde ni se
-mezcla**: cuando reanudes el mismo escenario y clase el mismo día, el firmware detecta
-el fichero anterior y crea uno nuevo con número de intento:
+mezcla**. Si arrancas desde la app, el nuevo intento lleva el nombre de su sesión, que
+el servidor ya numera (`-2`, `-3`…). Si arrancas con el botón, el firmware detecta el
+fichero anterior y crea uno nuevo con número de intento:
 
 ```
 20260814-CERRO16-C.csv      primer intento (abortado a los 20 uplinks)
@@ -840,16 +849,20 @@ cuanto la pantalla reaccione, puedes soltar.
 1. **Apaga la sonda** antes de sacar la microSD
 2. Copia **todos** los CSV, también los de intentos abortados
 3. Transcribe la hoja de campo — en seis meses una foto en un móvil es ilegible
-4. Cruza los datos:
+4. Descarga desde la app el CSV de cada sesión a `analisis/datos_app/`
+5. Cruza los datos:
 
 ```bash
 # desde pruebas_terreno/analisis/
-python cruzar.py --sd ./datos_sd --db ../dashboard/picaro_telemetry.db
+python cruzar.py            # ./datos_sd (enviado) x ./datos_app (recibido)
 python graficas.py
 ```
 
 Lee el aviso de **INTENTOS MÚLTIPLES** del resumen si aparece: te dice qué corridas
-quedaron fuera de la comparación y por qué.
+quedaron fuera de la comparación y por qué. Y lee el de **EMPAREJAMIENTO**: si un CSV
+de la microSD no casa por nombre y por hora con su sesión del servidor, `cruzar.py` lo
+marca con `[!]` y propone la sesión que encaja por hora. Confírmala con la hoja de
+campo.
 
 ---
 
@@ -933,6 +946,10 @@ Incidencias (re-join, aborto, reintento):
 ```
 
 Con la hora, el emparejamiento es inequívoco aunque los nombres bailen.
+
+*(Desde la app 2.4.0, D-70, la app pasa el nombre de la sesión a la sonda y
+`cruzar.py` comprueba la hora él solo; ver §7.1 y §13. Anotar las horas sigue
+haciendo falta para confirmar sus propuestas.)*
 
 ### 14.5 Antes de salir de casa
 

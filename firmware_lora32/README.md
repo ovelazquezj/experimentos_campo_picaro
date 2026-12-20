@@ -128,8 +128,10 @@ Al arrancar la corrida desde la app, cada uplink se ve así:
   payload 11B fPort 17 DR0/SF10 airtime ~371 ms | HEX 41707c330d50d409c3da07
 ```
 
-El GPS simulado no da hora, así que el `run_id` de la microSD empieza siempre por
-`00000000`; el número de intento distingue una corrida de otra. La hora de
+El GPS simulado no da hora. Desde D-70 el `run_id` de la microSD lo fija la app: es
+el nombre de la sesión del servidor (p. ej. `20261013-VUELO-A-2`), con la fecha del
+servidor. Con un firmware o una app anteriores, el `run_id` empieza siempre por
+`00000000` y el número de intento distingue una corrida de otra. La hora de
 referencia la pone el servidor al recibir el uplink. Sin tarjeta microSD, la
 corrida funciona igual, pero sin el log local.
 
